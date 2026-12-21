@@ -1,0 +1,2094 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="买金防坑宝典" />
+  <title>买金防坑宝典 · 实时金价表 & 工费分析器</title>
+  <style>
+    :root {
+      --bg: #faf7f2;
+      --surface: #ffffff;
+      --surface-soft: #f5efe6;
+      --border: #e9dfd0;
+      --text: #221d16;
+      --text-muted: #6e6354;
+      --gold: #b8860b;
+      --gold-dark: #8c6205;
+      --gold-light: #fdf5e1;
+      --gold-grad: linear-gradient(135deg, #c9971c 0%, #8f6408 100%);
+      --green: #15803d;
+      --green-bg: #ecfdf3;
+      --yellow: #b45309;
+      --yellow-bg: #fffbeb;
+      --orange: #c2410c;
+      --orange-bg: #fff7ed;
+      --red: #b91c1c;
+      --red-bg: #fef2f2;
+      --blue: #1d4ed8;
+      --blue-bg: #eff6ff;
+      --shadow: 0 4px 16px rgba(64, 46, 16, 0.06);
+      --radius: 14px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      padding-bottom: 128px;
+    }
+
+    /* Header */
+    .topbar {
+      background: var(--gold-grad);
+      color: #fff;
+      padding: 18px 16px 20px;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      box-shadow: 0 2px 12px rgba(110, 76, 5, 0.22);
+    }
+    .topbar-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .brand-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .brand-logo {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: rgba(255,255,255,0.2);
+      display: grid;
+      place-items: center;
+      font-size: 20px;
+      font-weight: 800;
+      border: 1px solid rgba(255,255,255,0.35);
+    }
+    .brand-title h1 { font-size: 18px; font-weight: 700; letter-spacing: 0.3px; }
+    .brand-title p { font-size: 12px; opacity: 0.9; margin-top: 1px; }
+
+    /* Desktop Nav */
+    .desktop-nav {
+      display: none;
+      gap: 6px;
+    }
+    .desktop-nav button {
+      background: rgba(255,255,255,0.16);
+      color: #fff;
+      border: 1px solid rgba(255,255,255,0.25);
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .desktop-nav button:hover { background: rgba(255,255,255,0.28); }
+    .desktop-nav button.active {
+      background: #fff;
+      color: var(--gold-dark);
+      border-color: #fff;
+    }
+
+    /* Mobile Top Quick Nav (visible immediately on mobile) */
+    .mobile-top-tabs {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 4px;
+      background: #fff;
+      border-bottom: 1px solid var(--border);
+      padding: 8px 8px;
+      position: sticky;
+      top: 0;
+      z-index: 45;
+      box-shadow: 0 2px 8px rgba(64, 46, 16, 0.05);
+    }
+    .mobile-top-tabs button {
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 7px 2px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.15s;
+    }
+    .mobile-top-tabs button.active {
+      background: var(--gold-grad);
+      color: #fff;
+      border-color: transparent;
+      box-shadow: 0 2px 6px rgba(143, 100, 8, 0.25);
+    }
+
+    /* Mobile Floating Lifted Bottom Nav */
+    .mobile-nav {
+      position: fixed;
+      bottom: calc(36px + env(safe-area-inset-bottom, 0px));
+      left: 12px;
+      right: 12px;
+      background: rgba(255, 255, 255, 0.98);
+      backdrop-filter: blur(12px);
+      border: 1.5px solid #e2cfa8;
+      border-radius: 18px;
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      padding: 6px 6px;
+      gap: 4px;
+      z-index: 90;
+      box-shadow: 0 8px 24px rgba(84, 58, 8, 0.18);
+    }
+    .mobile-nav button {
+      background: none;
+      border: none;
+      border-radius: 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      padding: 6px 2px;
+      color: var(--text-muted);
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .mobile-nav button .ico { font-size: 17px; line-height: 1.1; }
+    .mobile-nav button.active {
+      background: var(--gold-light);
+      color: var(--gold-dark);
+    }
+
+    /* Main Container */
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+    .section { display: none; animation: fadeIn 0.22s ease; }
+    .section.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+    /* Cards & Grids */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: var(--shadow);
+      margin-bottom: 14px;
+    }
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+    .card-title { font-size: 16px; font-weight: 700; display: flex; align-items: center; gap: 6px; }
+    .card-sub { font-size: 12px; color: var(--text-muted); }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .kpi-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      box-shadow: var(--shadow);
+    }
+    .kpi-box.highlight {
+      background: var(--gold-light);
+      border-color: #e6cb88;
+    }
+    .kpi-label { font-size: 12px; color: var(--text-muted); display: flex; justify-content: space-between; align-items: center; }
+    .kpi-value { font-size: 22px; font-weight: 800; color: var(--text); margin-top: 4px; display: flex; align-items: baseline; gap: 4px; }
+    .kpi-value small { font-size: 12px; font-weight: 500; color: var(--text-muted); }
+    .kpi-edit {
+      width: 84px;
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--gold-dark);
+      border: 1px dashed #d3b265;
+      background: #fff;
+      border-radius: 6px;
+      padding: 1px 6px;
+      outline: none;
+    }
+    .kpi-edit:focus { border-style: solid; border-color: var(--gold); }
+
+    /* Pills & Buttons */
+    .filter-bar {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+      align-items: center;
+    }
+    .pill {
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-muted);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .pill.active {
+      background: var(--gold-dark);
+      color: #fff;
+      border-color: var(--gold-dark);
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn-primary {
+      background: var(--gold-grad);
+      color: #fff;
+      border: none;
+    }
+    .btn-sm { padding: 5px 10px; font-size: 12px; border-radius: 8px; }
+
+    /* Tag badges */
+    .tag {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .tag-gold { background: var(--gold-light); color: var(--gold-dark); }
+    .tag-green { background: var(--green-bg); color: var(--green); }
+    .tag-blue { background: var(--blue-bg); color: var(--blue); }
+    .tag-orange { background: var(--orange-bg); color: var(--orange); }
+    .tag-red { background: var(--red-bg); color: var(--red); }
+
+    /* Responsive Price Table / Cards */
+    .price-table-wrap { overflow-x: auto; }
+    table.price-table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 680px;
+      font-size: 13px;
+    }
+    table.price-table th {
+      text-align: left;
+      padding: 10px 10px;
+      background: var(--surface-soft);
+      color: var(--text-muted);
+      font-weight: 700;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+    table.price-table td {
+      padding: 11px 10px;
+      border-bottom: 1px solid #f0e9dd;
+      vertical-align: middle;
+    }
+    table.price-table tr:hover td { background: #fdfaf5; }
+    .inline-price-input {
+      width: 74px;
+      padding: 4px 6px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-weight: 700;
+      font-size: 14px;
+      color: var(--text);
+      background: #fff;
+    }
+    .inline-price-input:focus { outline: none; border-color: var(--gold); background: var(--gold-light); }
+
+    /* Mobile Card View for Prices */
+    .mobile-price-cards { display: none; }
+    .m-brand-card {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 10px;
+      background: #fff;
+    }
+    .m-brand-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+    .m-brand-name { font-size: 15px; font-weight: 700; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .m-brand-meta {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      background: var(--surface-soft);
+      padding: 8px;
+      border-radius: 8px;
+      font-size: 12px;
+      margin-bottom: 8px;
+    }
+    .m-brand-meta div span { display: block; color: var(--text-muted); font-size: 11px; }
+    .m-brand-meta div strong { font-size: 13px; }
+    .m-brand-tip { font-size: 12px; color: var(--text-muted); }
+
+    /* Calculator */
+    .calc-layout {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+    .mode-switch {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: var(--surface-soft);
+      padding: 4px;
+      border-radius: 10px;
+      margin-bottom: 14px;
+    }
+    .mode-switch button {
+      border: none;
+      background: transparent;
+      padding: 9px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-muted);
+      cursor: pointer;
+    }
+    .mode-switch button.active {
+      background: #fff;
+      color: var(--gold-dark);
+      box-shadow: 0 2px 6px rgba(0,0,0,0.06);
+    }
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+    .field { display: flex; flex-direction: column; gap: 5px; }
+    .field.full { grid-column: 1 / -1; }
+    .field label { font-size: 12px; font-weight: 600; color: var(--text-muted); }
+    .field input, .field select, .field textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 14px;
+      background: #fff;
+      color: var(--text);
+      outline: none;
+    }
+    .field input:focus, .field select:focus, .field textarea:focus {
+      border-color: var(--gold);
+      box-shadow: 0 0 0 3px rgba(184, 134, 11, 0.12);
+    }
+
+    .verdict-banner {
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 14px;
+      border: 1px solid transparent;
+    }
+    .verdict-green { background: var(--green-bg); border-color: #bbf7d0; color: var(--green); }
+    .verdict-yellow { background: var(--yellow-bg); border-color: #fde68a; color: var(--yellow); }
+    .verdict-orange { background: var(--orange-bg); border-color: #fed7aa; color: var(--orange); }
+    .verdict-red { background: var(--red-bg); border-color: #fecaca; color: var(--red); }
+    .verdict-title { font-size: 16px; font-weight: 800; margin-bottom: 4px; }
+    .verdict-desc { font-size: 13px; line-height: 1.5; }
+
+    .result-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .res-item {
+      background: var(--surface-soft);
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+    .res-item span { display: block; font-size: 11px; color: var(--text-muted); }
+    .res-item strong { font-size: 17px; font-weight: 800; display: block; margin-top: 2px; }
+
+    .bar-wrap { margin: 12px 0; }
+    .bar-label { display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 4px; color: var(--text-muted); }
+    .bar-track { height: 10px; background: #eee5d8; border-radius: 999px; overflow: hidden; display: flex; }
+    .bar-seg-gold { background: #c9971c; }
+    .bar-seg-premium { background: #e07a5f; }
+    .bar-seg-labor { background: #b91c1c; }
+
+    /* Accordion / Traps */
+    .accordion-item {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      margin-bottom: 10px;
+      background: #fff;
+      overflow: hidden;
+    }
+    .accordion-head {
+      width: 100%;
+      background: none;
+      border: none;
+      padding: 13px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      text-align: left;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text);
+      gap: 8px;
+    }
+    .accordion-body {
+      display: none;
+      padding: 0 14px 14px;
+      font-size: 13px;
+      color: var(--text);
+      border-top: 1px solid #f4ede2;
+    }
+    .accordion-item.open .accordion-body { display: block; padding-top: 12px; }
+    .accordion-item.open .arrow { transform: rotate(180deg); }
+    .arrow { transition: transform 0.2s; color: var(--text-muted); font-size: 12px; }
+
+    .trap-row { margin-bottom: 8px; }
+    .trap-row b { display: inline-block; margin-right: 4px; }
+
+    /* Checklist */
+    .check-group-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--gold-dark);
+      margin: 12px 0 6px;
+      padding-left: 8px;
+      border-left: 3px solid var(--gold);
+    }
+    .check-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 9px 10px;
+      border-radius: 10px;
+      border: 1px solid #f0e8dc;
+      margin-bottom: 6px;
+      cursor: pointer;
+      background: #fff;
+      font-size: 13px;
+    }
+    .check-item input { margin-top: 3px; width: 17px; height: 17px; accent-color: var(--gold-dark); flex-shrink: 0; }
+    .check-item.checked { background: #f8f5ef; color: var(--text-muted); text-decoration: line-through; }
+
+    /* Scripts */
+    .script-card {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 12px;
+      background: #fff;
+    }
+    .script-quote {
+      background: var(--gold-light);
+      border-left: 3px solid var(--gold);
+      padding: 10px 12px;
+      border-radius: 0 8px 8px 0;
+      font-size: 14px;
+      font-weight: 600;
+      color: #4a3504;
+      margin: 8px 0;
+    }
+    .script-why { font-size: 12px; color: var(--text-muted); }
+
+    /* Intel & Notes */
+    .intel-card {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 10px;
+      background: #fff;
+    }
+    .intel-meta { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; margin-bottom: 6px; font-size: 11px; color: var(--text-muted); }
+    .intel-title { font-size: 15px; font-weight: 700; margin-bottom: 6px; }
+    .intel-body { font-size: 13px; color: #3a3228; }
+
+    .compare-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      margin-bottom: 8px;
+      background: #fff;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .toast {
+      position: fixed;
+      top: 76px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-10px);
+      background: rgba(34, 29, 22, 0.92);
+      color: #fff;
+      padding: 9px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.25s;
+      z-index: 100;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    /* Live Bar & Ticker */
+    .live-toolbar {
+      background: #fff;
+      border-bottom: 1px solid var(--border);
+      padding: 8px 16px;
+      font-size: 12px;
+    }
+    .live-toolbar-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .live-dot {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #16a34a;
+      margin-right: 5px;
+      box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.2);
+      animation: pulseDot 1.8s infinite;
+    }
+    .live-dot.offline { background: #d97706; box-shadow: none; animation: none; }
+    @keyframes pulseDot { 0%,100% { opacity: 1; } 50% { opacity: 0.4; } }
+    .ticker-strip {
+      display: flex;
+      gap: 14px;
+      flex-wrap: wrap;
+      align-items: center;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 14px;
+      margin-bottom: 14px;
+      font-size: 12px;
+      box-shadow: var(--shadow);
+    }
+    .ticker-item { display: flex; align-items: center; gap: 5px; }
+    .ticker-item b { font-size: 13px; }
+    .up { color: #dc2626; font-weight: 700; }
+    .down { color: #16a34a; font-weight: 700; }
+    .flash-update { animation: flashGold 0.8s ease; }
+    @keyframes flashGold { 0% { background: #fef08a; } 100% { background: transparent; } }
+    .live-search-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+    .live-search-row input {
+      flex: 1;
+      min-width: 180px;
+      padding: 9px 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 13px;
+      outline: none;
+    }
+    .live-search-row input:focus { border-color: var(--gold); }
+    .lan-banner {
+      display: none;
+      background: var(--blue-bg);
+      border: 1px solid #bfdbfe;
+      color: #1e3a8a;
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-bottom: 14px;
+      font-size: 13px;
+    }
+    .lan-banner.show { display: block; }
+    .intel-link {
+      color: var(--gold-dark);
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 12px;
+    }
+    .intel-link:hover { text-decoration: underline; }
+
+    /* Responsive Breakpoints */
+    @media (min-width: 820px) {
+      body { padding-bottom: 30px; }
+      .desktop-nav { display: flex; }
+      .mobile-nav, .mobile-top-tabs { display: none; }
+      .kpi-grid { grid-template-columns: repeat(4, 1fr); }
+      .calc-layout { grid-template-columns: 1.05fr 0.95fr; align-items: start; }
+      .result-grid { grid-template-columns: repeat(3, 1fr); }
+    }
+    @media (max-width: 720px) {
+      .price-table-wrap { display: none; }
+      .mobile-price-cards { display: block; }
+      .form-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<header class="topbar" style="position:relative;">
+  <div class="topbar-inner">
+    <div class="brand-title">
+      <div class="brand-logo">金</div>
+      <div>
+        <h1>买金防坑宝典 · 实时金价与工费分析</h1>
+        <p>实时拉取大盘/品牌金价 & 全网去水军情报 · 手机电脑通用</p>
+      </div>
+    </div>
+    <nav class="desktop-nav" id="desktopNav">
+      <button class="active" data-tab="prices">📊 实时金价表</button>
+      <button data-tab="calculator">🧮 工费实时分析</button>
+      <button data-tab="guide">🛡️ 套路与必问</button>
+      <button data-tab="scripts">💬 砍价话术</button>
+      <button data-tab="intel">🕵️ 实时小道消息</button>
+    </nav>
+  </div>
+</header>
+
+<nav class="mobile-top-tabs" id="mobileTopTabs">
+  <button class="active" data-tab="prices">金价表</button>
+  <button data-tab="calculator">算工费</button>
+  <button data-tab="guide">避坑</button>
+  <button data-tab="scripts">话术</button>
+  <button data-tab="intel">小道消息</button>
+</nav>
+
+<div class="live-toolbar">
+  <div class="live-toolbar-inner">
+    <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+      <span id="liveStatusText"><span class="live-dot offline" id="liveDot"></span>正在连接实时数据源...</span>
+      <span id="liveTimeBadge" style="color:var(--text-muted);"></span>
+    </div>
+    <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+      <label style="display:inline-flex;align-items:center;gap:4px;cursor:pointer;color:var(--text-muted);font-weight:600;">
+        <input type="checkbox" id="autoRefreshToggle" checked style="accent-color:var(--gold-dark);" />
+        自动刷新(30s)
+      </label>
+      <button class="btn btn-sm btn-primary" id="refreshAllBtn" onclick="refreshAllLive(true)">🔄 立即拉取最新</button>
+      <button class="btn btn-sm" onclick="toggleLanBanner()">📱 手机直连</button>
+    </div>
+  </div>
+</div>
+
+<main class="container">
+  <div id="lanBanner" class="lan-banner">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+      <div>
+        <strong>📱 手机浏览器实时访问（需与电脑连同一个 Wi-Fi）：</strong>
+        <span id="lanUrlText" style="font-family:monospace;font-weight:700;">正在获取局域网地址...</span>
+      </div>
+      <div style="display:flex;gap:6px;">
+        <button class="btn btn-sm" onclick="copyLanUrl()">复制地址</button>
+        <button class="btn btn-sm" onclick="toggleLanBanner()">收起</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== TAB 1: 今日金价表 ==================== -->
+  <section id="tab-prices" class="section active">
+    <div class="kpi-grid">
+      <div class="kpi-box highlight">
+        <div class="kpi-label"><span>上海金交所 Au9999</span><span class="tag tag-gold">可改</span></div>
+        <div class="kpi-value">¥<input type="number" step="0.5" id="baseGoldInput" class="kpi-edit" /> <small>/克</small></div>
+      </div>
+      <div class="kpi-box">
+        <div class="kpi-label"><span>深圳水贝首饰金</span><span class="tag tag-green">含税参考</span></div>
+        <div class="kpi-value">¥<input type="number" step="1" id="shuibeiGoldInput" class="kpi-edit" /> <small>/克</small></div>
+      </div>
+      <div class="kpi-box">
+        <div class="kpi-label"><span>黄金回收参考价</span><span class="tag tag-blue">可改</span></div>
+        <div class="kpi-value">¥<input type="number" step="1" id="recycleGoldInput" class="kpi-edit" /> <small>/克</small></div>
+      </div>
+      <div class="kpi-box">
+        <div class="kpi-label"><span>主流大牌挂牌均价</span><span class="tag tag-orange">自动算</span></div>
+        <div class="kpi-value" id="avgBrandPrice">¥1107 <small>/克</small></div>
+      </div>
+    </div>
+
+    <div class="ticker-strip" id="tickerStrip">
+      <div class="ticker-item"><span>🌍 伦敦现货金：</span><b id="tkLondon">--</b></div>
+      <div class="ticker-item"><span>🏦 Au9999 涨跌：</span><b id="tkChange">--</b></div>
+      <div class="ticker-item"><span>📈 今日高低：</span><b id="tkHighLow">--</b></div>
+      <div class="ticker-item"><span>⚡ 上金所 Au(T+D)：</span><b id="tkAutd">--</b></div>
+      <div class="ticker-item" style="margin-left:auto;color:var(--text-muted);" id="tkSources">数据源：初始化中</div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <div class="card-title">🏷️ 各大品牌 & 渠道足金实时价格对比表</div>
+          <div class="card-sub">已对接实时行情源；同时<strong>点击任意挂牌价仍可手动微调</strong>（适配当地门店特价）。</div>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="btn btn-sm btn-primary" onclick="fetchLivePrices(true)">🔄 拉取最新品牌价</button>
+          <button class="btn btn-sm" onclick="sortPrices('price')">按克价从低到高</button>
+          <button class="btn btn-sm" onclick="resetPrices()">恢复默认</button>
+        </div>
+      </div>
+
+      <div class="filter-bar" id="brandFilterBar">
+        <button class="pill active" data-cat="all">全部渠道</button>
+        <button class="pill" data-cat="hk">港资大牌</button>
+        <button class="pill" data-cat="cn">内地品牌</button>
+        <button class="pill" data-cat="wholesale">水贝/银行</button>
+      </div>
+
+      <!-- Desktop Table -->
+      <div class="price-table-wrap">
+        <table class="price-table">
+          <thead>
+            <tr>
+              <th>品牌 / 渠道</th>
+              <th>挂牌克价 (元/g)</th>
+              <th>比大盘贵</th>
+              <th>常见克减空间</th>
+              <th>常规工费区间</th>
+              <th>素人真实点评 & 砍价要点</th>
+              <th>操作</th>
+            </tr>
+          </thead>
+          <tbody id="priceTableBody"></tbody>
+        </table>
+      </div>
+
+      <!-- Mobile Cards -->
+      <div class="mobile-price-cards" id="mobilePriceCards"></div>
+    </div>
+
+    <div class="card" style="background:var(--gold-light);border-color:#e6cb88;">
+      <div class="card-title" style="color:var(--gold-dark);margin-bottom:6px;">⚡ 逛街快速提醒（别被招牌绕晕！）</div>
+      <p style="font-size:13px;color:#4a3504;">
+        <strong>六福珠宝 ≠ 周六福！</strong>
+        「六福珠宝」是香港四大老牌直营为主，做工稳、克重准；「周六福」是内地品牌加盟店居多，<strong>不同门店工费和克减水分差异极大</strong>，砍价可以更狠！进店永远先问：<strong>“今天挂牌价多少？克减多少？工费按克还是按件？能打几折？”</strong>
+      </p>
+    </div>
+  </section>
+
+  <!-- ==================== TAB 2: 工费实时分析器 ==================== -->
+  <section id="tab-calculator" class="section">
+    <div class="calc-layout">
+      <!-- Left: Inputs -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">🧮 实时工费 & 性价比分析器</div>
+            <div class="card-sub">柜姐报完价，10秒钟算清真实克价、工费水分和回收亏损</div>
+          </div>
+        </div>
+
+        <div class="mode-switch">
+          <button class="active" id="modeGramBtn" onclick="setCalcMode('gram')">⚖️ 按克计价（推荐）</button>
+          <button id="modeFixedBtn" onclick="setCalcMode('fixed')">🏷️ 一口价 / 按件卖（照妖镜）</button>
+        </div>
+
+        <div class="form-grid" id="gramInputs">
+          <div class="field full">
+            <label>快速选择品牌（自动填入挂牌价）</label>
+            <select id="calcBrandSelect" onchange="applyBrandToCalc()"></select>
+          </div>
+          <div class="field">
+            <label>今日挂牌金价 (元/克)</label>
+            <input type="number" id="inListPrice" value="1109" step="1" oninput="runCalc()" />
+          </div>
+          <div class="field">
+            <label>首饰克重 (克)</label>
+            <input type="number" id="inWeight" value="15" step="0.01" oninput="runCalc()" />
+          </div>
+          <div class="field">
+            <label>活动克减 (元/克)</label>
+            <input type="number" id="inDiscountPerGram" value="30" step="1" oninput="runCalc()" />
+          </div>
+          <div class="field">
+            <label>工费计价方式</label>
+            <select id="inLaborType" onchange="runCalc()">
+              <option value="perGram">按克收工费 (元/克)</option>
+              <option value="perPiece">按件收工费 (元/件)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>原工费金额 (元)</label>
+            <input type="number" id="inLaborFee" value="60" step="1" oninput="runCalc()" />
+          </div>
+          <div class="field">
+            <label>谈下来的工费折扣 (%)</label>
+            <select id="inLaborDiscount" onchange="runCalc()">
+              <option value="1">不打折 (原价工费)</option>
+              <option value="0.8">8折工费</option>
+              <option value="0.7">7折工费</option>
+              <option value="0.5" selected>5折工费 (常规可谈)</option>
+              <option value="0.3">3折工费 (狠人/月末)</option>
+              <option value="0">免工费 (0工费)</option>
+            </select>
+          </div>
+          <div class="field full">
+            <label>商场满减 / 团购代金券 / 抹零总额 (元)</label>
+            <input type="number" id="inCoupon" value="0" step="10" oninput="runCalc()" />
+          </div>
+        </div>
+
+        <div class="form-grid" id="fixedInputs" style="display:none;">
+          <div class="field full">
+            <label>款式名称 / 品牌备注</label>
+            <input type="text" id="inFixedName" placeholder="如：某大牌古法吊坠 / 3D硬金手串" />
+          </div>
+          <div class="field">
+            <label>标签一口价 (元)</label>
+            <input type="number" id="inFixedPrice" value="4800" step="10" oninput="runCalc()" />
+          </div>
+          <div class="field">
+            <label>柜姐给的折扣 (如 0.85 表示85折)</label>
+            <input type="number" id="inFixedDiscount" value="0.88" step="0.01" min="0.1" max="1" oninput="runCalc()" />
+          </div>
+          <div class="field">
+            <label>实际克重 (克) — 一定要问或复称！</label>
+            <input type="number" id="inFixedWeight" value="2.8" step="0.01" oninput="runCalc()" />
+          </div>
+          <div class="field">
+            <label>商场券/额外立减 (元)</label>
+            <input type="number" id="inFixedCoupon" value="0" step="10" oninput="runCalc()" />
+          </div>
+        </div>
+
+        <div style="margin-top:14px;display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="btn btn-primary" style="flex:1;" onclick="saveToCompare()">📌 加入比价单（逛街PK用）</button>
+          <button class="btn" onclick="resetCalc()">重置</button>
+        </div>
+      </div>
+
+      <!-- Right: Live Analysis -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">📈 实时工费与溢价拆解</div>
+          <span class="tag tag-gold" id="calcBaseBadge">大盘基准 ¥790/g</span>
+        </div>
+
+        <div id="verdictBox" class="verdict-banner verdict-yellow">
+          <div class="verdict-title" id="verdictTitle">🟡 合理品牌溢价，可继续磨工费</div>
+          <div class="verdict-desc" id="verdictDesc">正在计算...</div>
+        </div>
+
+        <div class="result-grid">
+          <div class="res-item">
+            <span>实际到手总价</span>
+            <strong id="outTotal">¥0</strong>
+          </div>
+          <div class="res-item" style="background:var(--gold-light);">
+            <span>折合实际单克价</span>
+            <strong style="color:var(--gold-dark);" id="outUnit">¥0/g</strong>
+          </div>
+          <div class="res-item">
+            <span>实付总工费</span>
+            <strong id="outLabor">¥0</strong>
+          </div>
+          <div class="res-item">
+            <span>比大盘贵 (每克)</span>
+            <strong id="outOverBase">+¥0</strong>
+          </div>
+          <div class="res-item">
+            <span>比水贝贵 (整件)</span>
+            <strong id="outOverShuibei">+¥0</strong>
+          </div>
+          <div class="res-item">
+            <span>出门即回收预估</span>
+            <strong style="color:var(--red);" id="outRecycleLoss">-¥0</strong>
+          </div>
+        </div>
+
+        <div class="bar-wrap">
+          <div class="bar-label">
+            <span>你的钱花在哪了？</span>
+            <span id="barLegend">原料金价 / 品牌溢价 / 手工费</span>
+          </div>
+          <div class="bar-track">
+            <div class="bar-seg-gold" id="barGold" style="width:70%"></div>
+            <div class="bar-seg-premium" id="barPrem" style="width:20%"></div>
+            <div class="bar-seg-labor" id="barLabor" style="width:10%"></div>
+          </div>
+          <div style="display:flex;gap:12px;font-size:11px;color:var(--text-muted);margin-top:6px;flex-wrap:wrap;">
+            <span>🟨 黄金原料价值：<b id="pctGold">0%</b></span>
+            <span>🟧 品牌/渠道溢价：<b id="pctPrem">0%</b></span>
+            <span>🟥 手工费/一口价水分：<b id="pctLabor">0%</b></span>
+          </div>
+        </div>
+
+        <div style="background:var(--surface-soft);padding:10px 12px;border-radius:10px;font-size:12px;color:var(--text-muted);" id="calcNegotiationTip">
+          💡 建议话术将根据计算结果自动生成...
+        </div>
+      </div>
+    </div>
+
+    <!-- Saved Comparison List -->
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <div class="card-title">⚖️ 我的逛街比价单</div>
+          <div class="card-sub">把不同柜台谈下来的价格存下来，横向对比哪家最划算</div>
+        </div>
+        <button class="btn btn-sm" onclick="clearCompare()">清空比价单</button>
+      </div>
+      <div id="compareList"></div>
+    </div>
+  </section>
+
+  <!-- ==================== TAB 3: 套路与必问清单 ==================== -->
+  <section id="tab-guide" class="section">
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <div class="card-title">💣 买金八大深坑拆解（点开看反制绝招）</div>
+          <div class="card-sub">综合小红书/抖音真实素人血泪史整理，避开95%的智商税</div>
+        </div>
+      </div>
+      <div id="trapsContainer"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <div class="card-title">✅ 进店必问 & 验收 Checklist</div>
+          <div class="card-sub">逛金店时逐项打钩，少踩一个坑就省几百上千</div>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <span class="tag tag-gold" id="checkProgress">0 / 12 已完成</span>
+          <button class="btn btn-sm" onclick="resetChecklist()">重置勾选</button>
+        </div>
+      </div>
+      <div id="checklistContainer"></div>
+    </div>
+  </section>
+
+  <!-- ==================== TAB 4: 砍价与商量话术 ==================== -->
+  <section id="tab-scripts" class="section">
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <div class="card-title">💬 柜姐博弈 & 砍价实战话术（点击一键复制）</div>
+          <div class="card-sub">不要一进门就问“这个多少钱”，用行家口吻直接谈克减和工费</div>
+        </div>
+      </div>
+      <div class="filter-bar" id="scriptFilterBar">
+        <button class="pill active" data-sc="all">全部场景</button>
+        <button class="pill" data-sc="open">进门试探</button>
+        <button class="pill" data-sc="labor">死磕工费</button>
+        <button class="pill" data-sc="fixed">拒绝一口价</button>
+        <button class="pill" data-sc="shuibei">水贝/打金</button>
+        <button class="pill" data-sc="exchange">以旧换新</button>
+      </div>
+      <div id="scriptsContainer"></div>
+    </div>
+  </section>
+
+  <!-- ==================== TAB 5: 素人情报 & 小道消息 ==================== -->
+  <section id="tab-intel" class="section">
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <div class="card-title">📡 实时全网情报拉取（自动过滤水军/股讯杂音）</div>
+          <div class="card-sub" id="liveIntelMeta">点击立即拉取，实时抓取最新金饰异动、水贝实探、品牌动态与避坑案例</div>
+        </div>
+        <button class="btn btn-sm btn-primary" id="refreshIntelBtn" onclick="fetchLiveIntel('', true)">🔄 立即拉取最新消息</button>
+      </div>
+
+      <div class="live-search-row">
+        <input type="text" id="intelSearchInput" placeholder="输入想查的品牌或话题，如：六福珠宝、周六福、水贝、打金、一口价..." onkeydown="if(event.key==='Enter')searchLiveIntel()" />
+        <button class="btn btn-primary" onclick="searchLiveIntel()">🔍 实时拉取</button>
+      </div>
+
+      <div class="filter-bar" id="liveKeywordBar">
+        <button class="pill active" onclick="quickIntelSearch(this, '')">全部热点</button>
+        <button class="pill" onclick="quickIntelSearch(this, '水贝')">水贝实探</button>
+        <button class="pill" onclick="quickIntelSearch(this, '金饰')">金饰行情</button>
+        <button class="pill" onclick="quickIntelSearch(this, '周大福')">周大福</button>
+        <button class="pill" onclick="quickIntelSearch(this, '六福珠宝')">六福珠宝</button>
+        <button class="pill" onclick="quickIntelSearch(this, '周六福')">周六福</button>
+        <button class="pill" onclick="quickIntelSearch(this, '黄金回收')">黄金回收</button>
+      </div>
+
+      <div id="liveIntelContainer">
+        <div style="text-align:center;padding:18px;color:var(--text-muted);font-size:13px;">正在拉取最新实时消息...</div>
+      </div>
+    </div>
+
+    <div class="card" style="background:var(--red-bg);border-color:#fecaca;">
+      <div class="card-title" style="color:var(--red);margin-bottom:6px;">🚫 怎么一眼识破小红书/抖音“黄金水军”？</div>
+      <ul style="font-size:13px;padding-left:18px;color:#5c1b1b;line-height:1.7;">
+        <li><strong>只晒美图不晒小票/克重/工费明细</strong>：大概率是品牌软广或柜姐自导自演。</li>
+        <li><strong>评论区秒回“私我拉你进水贝内部群/推源头代购”</strong>：99%是中介二道贩子，甚至掺假跑路盘。</li>
+        <li><strong>猛夸“一口价古法/硬金戴着显大、以后好换款”</strong>：这是柜姐提成最高的货，纯纯话术洗脑。</li>
+        <li><strong>标题党“大盘暴跌，今天XX元捡漏足金”</strong>：远低于上金所基础金价的“足金”必有猫腻（镀金/短称/暗扣工费）。</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <div class="card-title">🕵️ 近期素人真实反馈 & 行业小道消息</div>
+          <div class="card-sub">筛选自真实消费者复盘与柜台行规，帮你摸清底价逻辑</div>
+        </div>
+      </div>
+      <div class="filter-bar" id="intelFilterBar">
+        <button class="pill active" data-ic="all">全部情报</button>
+        <button class="pill" data-ic="insider">柜姐内部底线</button>
+        <button class="pill" data-ic="brand">六福/周六福/大牌</button>
+        <button class="pill" data-ic="shuibei">水贝/打金暗规</button>
+        <button class="pill" data-ic="timing">捡漏时间点</button>
+      </div>
+      <div id="intelContainer"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <div class="card-title">📝 我的实地探店记录本</div>
+          <div class="card-sub">把每家柜姐报的克减、工费折扣、联系方式记在这（仅保存在你的设备本地）</div>
+        </div>
+      </div>
+      <div class="form-grid" style="margin-bottom:10px;">
+        <div class="field">
+          <label>店铺 / 品牌名称</label>
+          <input type="text" id="noteShop" placeholder="如：万象城六福珠宝 / 某商场周六福" />
+        </div>
+        <div class="field">
+          <label>报价摘要（克减/工费）</label>
+          <input type="text" id="noteQuote" placeholder="如：克减40，工费5折，月末还能谈" />
+        </div>
+        <div class="field full">
+          <label>备注（款式、克重、柜姐承诺）</label>
+          <input type="text" id="noteDetail" placeholder="如：古法素圈18.5g，答应复称且不强制买配件" />
+        </div>
+      </div>
+      <button class="btn btn-primary btn-sm" onclick="addNote()">➕ 保存探店记录</button>
+      <div id="notesList" style="margin-top:12px;"></div>
+    </div>
+  </section>
+
+</main>
+
+<!-- Mobile Bottom Nav -->
+<nav class="mobile-nav" id="mobileNav">
+  <button class="active" data-tab="prices"><span class="ico">📊</span><span>金价表</span></button>
+  <button data-tab="calculator"><span class="ico">🧮</span><span>算工费</span></button>
+  <button data-tab="guide"><span class="ico">🛡️</span><span>避坑</span></button>
+  <button data-tab="scripts"><span class="ico">💬</span><span>话术</span></button>
+  <button data-tab="intel"><span class="ico">🕵️</span><span>小道消息</span></button>
+</nav>
+
+<div id="toast" class="toast">已复制</div>
+
+<script>
+  // ==================== DEFAULT DATA (2026年12月下旬参考行情) ====================
+  const DEFAULT_MARKET = {
+    base: 790,       // 上海黄金交易所 Au9999 参考价
+    shuibei: 943,    // 深圳水贝首饰金含税零售参考价
+    recycle: 775     // 黄金回收参考价
+  };
+
+  const DEFAULT_BRANDS = [
+    { id: 'ctf', name: '周大福', cat: 'hk', badge: '港资直营', price: 1111, discount: '20~40元/g', labor: '素金30~50 / 古法60~100+', tip: '做工和纯度极稳，平时价格较硬；主攻商场满减+月末谈工费5折，港澳专柜更划算。' },
+    { id: 'lukfook', name: '六福珠宝', cat: 'hk', badge: '港资老牌', price: 1109, discount: '25~50元/g', labor: '素金25~45 / 古法50~90', tip: '香港正规老牌，和周大福同梯队但克减和工费通常更好谈一点，注意区分“周六福”。' },
+    { id: 'css', name: '周生生', cat: 'hk', badge: '港资直营', price: 1110, discount: '20~40元/g', labor: '素金35~60 / 特色款高', tip: '设计感强，串珠和一口价款多（一口价慎碰），买按克素金叠加线上券最划算。' },
+    { id: 'zlf', name: '周六福', cat: 'cn', badge: '内地/加盟多', price: 1106, discount: '40~80元/g', labor: '水分大，可狠砍', tip: '内地品牌加盟店多，不同门店底价天差地别！克减和工费都能往死里谈，严防一口价。' },
+    { id: 'lfx', name: '老凤祥', cat: 'cn', badge: '百年老牌', price: 1106, discount: '30~60元/g', labor: '素金20~40元/g', tip: '长辈最爱、经典实心镯稳重；部分加盟店工费可谈到极低，付款前务必核对钢印与克重。' },
+    { id: 'laomiao', name: '老庙黄金', cat: 'cn', badge: '上海老牌', price: 1105, discount: '30~60元/g', labor: '素金25~50 / 古韵金高', tip: '古韵金系列颜值高但工费不低，节假日商场活动力度大，建议专挑按克款。' },
+    { id: 'chngold', name: '中国黄金', cat: 'cn', badge: '央企/加盟多', price: 1106, discount: '40~70元/g', labor: '首饰可谈 / 金条极低', tip: '线下加盟店多注意分辨一口价；其官方投资金条（约806元/g）溢价极低，适合纯存金。' },
+    { id: 'caibai', name: '菜百首饰', cat: 'cn', badge: '京城直营', price: 1098, discount: '活动克减/直降', labor: '明码实价偏低', tip: '主流品牌里挂牌价最亲民、几乎不玩套路，回购体系成熟，素金性价比极高。' },
+    { id: 'shuibei_j', name: '深圳水贝 (首饰)', cat: 'wholesale', badge: '批发源头', price: 943, discount: '基本无克减', labor: '10~25元/g', tip: '无大牌溢价！按“水贝金价+低工费”算。务必当场复称、验钢印、出门花10元做国检。' },
+    { id: 'bank_bar', name: '银行投资金条', cat: 'wholesale', badge: '最保值', price: 808, discount: '无', labor: '含在克价内(约12~18元)', tip: '工行/建行/农行等自有金条，最接近大盘价，纯攒金或拿去靠谱老店打金的最优解。' }
+  ];
+
+  const TRAPS = [
+    {
+      title: '1. “一口价”黄金（3D/5G硬金、古法小件）—— 智商税重灾区',
+      tag: '极高危', tagCls: 'tag-red',
+      talk: '“这款是最新5G工艺/大师古法，按件卖不按克，显大又好看，买的是款式！”',
+      truth: '标价4500元的戒指/吊坠，克重往往只有2.5~3克，折算每克高达1500~1800元！回收时人家只看实际克重，当场血亏一半以上。',
+      counter: '进店先问克重！不告知克重、不让复称的一口价直接扭头就走；非要买的话，知道克重后用本工具“一口价照妖镜”算单克价，或直接砍5~6折。'
+    },
+    {
+      title: '2. 品牌“撞名”混淆（六福珠宝 vs 周六福 vs 各种周XX）',
+      tag: '高频坑', tagCls: 'tag-orange',
+      talk: '“我们都是香港大牌/都是周家老字号，品质一模一样的。”',
+      truth: '「六福珠宝」是香港正规老牌；「周六福」是内地品牌且加盟店居多，不同老板定价策略不同、一口价和镶嵌类水分极大。',
+      counter: '去加盟店居多的品牌，砍价不要手软，克减和工费空间远比直营店大；务必核对发票上的克重和“足金999”字样。'
+    },
+    {
+      title: '3. “克减50”的文字游戏：先涨工费再克减',
+      tag: '常见套路', tagCls: 'tag-orange',
+      talk: '“今天店庆每克直降60元！超级划算！”',
+      truth: '把金价降了60元，但转手收你80~120元/克的“精品工费”，实际折合单克价甚至比平时还贵！',
+      counter: '永远只看【最终到手总价 ÷ 克重 = 实际单克价】，别管她怎么拆分克减和工费，直接用本工具算出最终单克价对比。'
+    },
+    {
+      title: '4. 以旧换新“0折旧”陷阱：克重金换了一口价！',
+      tag: '极高危', tagCls: 'tag-red',
+      talk: '“老顾客回馈，旧金0折旧费免费换新款，加一点点钱就能拿走！”',
+      truth: '很多金店所谓的“0折旧”只允许你换【一口价黄金】或【高工费精品】，20克旧金换回来可能只剩12克新金，克重直接缩水近一半！',
+      counter: '以旧换新铁律：只做【按克换按克】，算清“折旧费+新工费+补差价”，对比“直接把旧金卖给正规回收店再买新金”哪个更省钱。'
+    },
+    {
+      title: '5. 直播间“破价秒杀” & 微信低价水贝代购',
+      tag: '防诈骗', tagCls: 'tag-red',
+      talk: '“源头工厂直发，比大盘还便宜！代购费只要10块钱一单！”',
+      truth: '黄金原料价全球透明，低于大盘价卖足金只有两种可能：镀金/掺铼假金，或者快递掉包/短斤缺两（拆封不退）。',
+      counter: '买水贝尽量实地去或找支持“收货当面验重+第三方国检”的正规大档口；绝不贪图远低于大盘价的直播间链接。'
+    },
+    {
+      title: '6. 街头低价打金“王水偷金”与虚报损耗',
+      tag: '实操坑', tagCls: 'tag-orange',
+      talk: '“祖传打金，手工费只要10元/克，包你满意！”',
+      truth: '无良流动摊贩在熔金、酸洗（王水）或打磨时暗中截留金料，导致20克金条打完只剩18克。',
+      counter: '正规打金物理损耗通常在千分之2~3（20克约损0.04~0.06克）。只找本地口碑老店，要求【全程在旁边盯着熔金、打前打后精确复称】。'
+    },
+    {
+      title: '7. 钢印与证书猫腻（足金G、模糊发票）',
+      tag: '验货必看', tagCls: 'tag-gold',
+      talk: '“发票随便开个饰品就行，质保单都有呢。”',
+      truth: '部分擦边球产品打“足金G”或无国检CMA标志；发票不写明克重和纯度，后期维权或换款极难举证。',
+      counter: '认准「足金 / 足金999 / Au999」钢印；要求发票/质保单白纸黑字写明：纯度、克重（精确到0.01g）、单价、工费。'
+    },
+    {
+      title: '8. 空心/镶嵌宝石珍珠款：易瘪+回收归零',
+      tag: '避坑提示', tagCls: 'tag-gold',
+      talk: '“镶了南红/和田玉/碎钻，戴着显贵气！”',
+      truth: '金重极少，且大部分是胶粘或配重；空心手镯一碰就瘪，修复还要花钱；回收时所有宝石/玉石/珍珠全部拆掉不计价。',
+      counter: '兼顾保值与日常佩戴，首选【实心/半实心素圈手镯、古法实心镯、素金链】，结实耐造、工费低、回收几乎零争议。'
+    }
+  ];
+
+  const CHECKLIST = [
+    { group: '一、进门前准备', items: [
+      '查好当日上海金交所大盘基础金价（已在首页填好）',
+      '打开美团/大众点评/商场小程序，搜有没有黄金代金券或团购满减',
+      '明确预算与目标克重，心里默念：坚决不买一口价！'
+    ]},
+    { group: '二、挑款与问价阶段', items: [
+      '开口直接问：“这是按克计价的吗？今天克减多少？工费怎么算？”',
+      '确认克重：哪怕是喜欢的精品款，也必须让柜姐报出准确克重',
+      '用本工具算出【折合实际单克价】，对比大盘与隔壁柜台'
+    ]},
+    { group: '三、砍价与谈条件阶段', items: [
+      '重点死磕手工费（尝试要5折、3折或直接免工费）',
+      '确认是否有隐藏附加费（如编绳费、礼盒费、换款限制条款）',
+      '问清楚售后服务：免费清洗、编绳、未来以旧换新怎么算折旧'
+    ]},
+    { group: '四、付款前复称与单据验收', items: [
+      '付款前必须去掉标签/挂绳，在精密电子秤上【当场复称】',
+      '核对首饰内壁钢印（认准 足金999 / Au999 及品牌印记）',
+      '核对发票与质保单：必须写清【克重、纯度、实付总价、工费】'
+    ]}
+  ];
+
+  const SCRIPTS = [
+    {
+      cat: 'open', title: '进门第一句（立刻建立“懂行”人设）',
+      quote: '“你好，我就看按克计价的素金/实心镯，一口价不用给我拿哈。今天挂牌多少？克减和工费最低能给到什么政策？”',
+      why: '原理：直接封死柜姐推销高提成一口价的路，让她知道你是懂行比价的，减少无效推销。'
+    },
+    {
+      cat: 'labor', title: '死磕手工费（最核心的省钱动作）',
+      quote: '“金价你们全国统一我理解，但这个工费太高了。我刚在隔壁/网上看同款工费才二三十，你帮我跟店长申请个工费5折（或免工费），能定我现在就直接刷卡。”',
+      why: '原理：金价柜姐改不了，但工费通常有店长/经理审批的3~5折甚至免工费额度，尤其给出“现在就买”的信号最有效。'
+    },
+    {
+      cat: 'labor', title: '月末/冲业绩“临门一脚”话术',
+      quote: '“我看今天月底了你们也在冲业绩吧？我诚心买，别再一点点挤牙膏了，你直接把你能给的最高克减+最低工费写纸条上，合适我就直接开单。”',
+      why: '原理：小红书大量素人验证，每月最后2~3天柜姐KPI压力最大，最容易吐出隐藏折扣。'
+    },
+    {
+      cat: 'fixed', title: '柜姐硬推“一口价”时的挡箭牌',
+      quote: '“这件确实好看，但它到底几克？如果不按克卖，算下来一千五六一克我肯定不买。除非你能按克重转卖，或者打到6折以内，不然我们还是看按克的吧。”',
+      why: '原理：点破一口价的真实克价，让柜姐无话可说；部分加盟店遇到狠人甚至真能给出5~6折或转克重。'
+    },
+    {
+      cat: 'shuibei', title: '深圳水贝/本地打金店防坑谈判',
+      quote: '“老板，今天水贝大盘多少？这款按克工费多少？行，开单前麻烦帮我把标签剪了放秤上复称一下，收据上帮我写明足金999和准确克重，一会儿我顺路去楼下国检出个证。”',
+      why: '原理：提前亮明“要复称 + 要去国检”，黑心档口根本不敢在纯度和克重上动手脚。'
+    },
+    {
+      cat: 'exchange', title: '以旧换新防缩水话术',
+      quote: '“我这旧金只换【按克计价】的新款，不换一口价。你帮我算两笔账：旧金折旧+新工费总共补多少钱？如果太贵我就直接去回收店卖现钱再买新的了。”',
+      why: '原理：拿“直接变现”当底牌，逼迫门店给出合理的折旧费减免，避免被忽悠去换克重缩水的一口价。'
+    }
+  ];
+
+  const INTELS = [
+    {
+      cat: 'insider', source: '小红书 · 前柜姐素人爆料', time: '近期热议',
+      title: '品牌店“工费打折卡”与经理审批权是真的',
+      body: '很多素人以为大牌金店不能砍价，其实金价不能动，但【工费】是各门店的利润池。非IP联名款的常规按克首饰，柜姐手里一般有工费8折权，店长有5折甚至3折/免工费权限。你只要不急着付钱、多磨两句并表示“今天就能带走”，大概率能省几百块工费。'
+    },
+    {
+      cat: 'brand', source: '抖音 · 素人多店比价实录', time: '2026年12月',
+      title: '同城不同商场的“周六福”能差出50元/克！',
+      body: '实测同一座城市里，A商场的周六福只给克减30、工费不打折；B商场的周六福直接克减70还能工费对半砍。原因是加盟商不同、拿货成本和租金不同。买周六福、老凤祥、中国黄金这类加盟多的品牌，一定要多跑2家问底价，千万别第一家就成交。'
+    },
+    {
+      cat: 'brand', source: '小红书 · 赴港/深圳买金素人', time: '高频经验',
+      title: '六福珠宝/周大福：内地叠加商场券 vs 赴港免工费',
+      body: '内地买六福珠宝、周大福最省钱的姿势不是硬砍，而是【商场店庆满减券 + 品牌克减 + 磨工费5折】三重叠加。如果刚好去香港/澳门，六福和周大福常有“免佣金/1港元工费”活动，算上汇率有时能比内地专柜便宜80~120元/克。'
+    },
+    {
+      cat: 'timing', source: '小红书 · 买金老手复盘', time: '2026年12月下旬',
+      title: '近期金价回调期，柜台客流变少反而更好谈价',
+      body: '12月中下旬国际金价和国内大盘从高点回落，品牌金价回落到1100元/克附近。很多观望的人不敢买，导致商场专柜业绩压力变大——这个时候去谈【免工费】和【高克减】，成功率比金价暴涨时高得多！'
+    },
+    {
+      cat: 'shuibei', source: '抖音 · 深圳本地素人避坑贴', time: '实操干货',
+      title: '去水贝买金别在门口被“拉客大姐”带走',
+      body: '水贝地铁站出来有很多主动搭讪“带你去内部工厂拿批发价”的人，千万别理！那是吃回扣的黄牛，带你去的档口工费直接翻倍。自己直接进金展、万山、特力、水贝一号等正规负一楼/一楼展厅，明码标价看大盘+工费，买完花5~10元做个NGTC国检证书最稳。'
+    },
+    {
+      cat: 'shuibei', source: '小红书 · 银行金条打金实测', time: '省钱天花板',
+      title: '买银行金条（约808元/g）去老店打古法镯，省了快6000元',
+      body: '20克古法实心手镯，品牌专柜算下来要2.3万+；自己买工行/建行20g投资金条约1.61万，找本地口碑打金店按20~30元/克手工费现打（全程看着熔，损耗0.05克），总花费不到1.67万！唯一前提：找允许全程围观的正规老店，绝不去路边流动摊。'
+    }
+  ];
+
+  // ==================== STATE MANAGEMENT ====================
+  let market = JSON.parse(localStorage.getItem('gold_market_v1')) || { ...DEFAULT_MARKET };
+  let brands = JSON.parse(localStorage.getItem('gold_brands_v1')) || JSON.parse(JSON.stringify(DEFAULT_BRANDS));
+  let compareItems = JSON.parse(localStorage.getItem('gold_compare_v1')) || [];
+  let checkedState = JSON.parse(localStorage.getItem('gold_check_v1')) || {};
+  let userNotes = JSON.parse(localStorage.getItem('gold_notes_v1')) || [];
+  let currentBrandCat = 'all';
+  let currentCalcMode = 'gram';
+  let lastCalcResult = null;
+
+  function saveState() {
+    localStorage.setItem('gold_market_v1', JSON.stringify(market));
+    localStorage.setItem('gold_brands_v1', JSON.stringify(brands));
+    localStorage.setItem('gold_compare_v1', JSON.stringify(compareItems));
+    localStorage.setItem('gold_check_v1', JSON.stringify(checkedState));
+    localStorage.setItem('gold_notes_v1', JSON.stringify(userNotes));
+  }
+
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 2000);
+  }
+
+  // ==================== NAVIGATION ====================
+  function switchTab(tabId) {
+    document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+    document.getElementById('tab-' + tabId).classList.add('active');
+    document.querySelectorAll('[data-tab]').forEach(b => {
+      b.classList.toggle('active', b.dataset.tab === tabId);
+    });
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+  document.querySelectorAll('[data-tab]').forEach(btn => {
+    btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+  });
+
+  // ==================== TAB 1: PRICES ====================
+  function initMarketInputs() {
+    const baseEl = document.getElementById('baseGoldInput');
+    const sbEl = document.getElementById('shuibeiGoldInput');
+    const recEl = document.getElementById('recycleGoldInput');
+    baseEl.value = market.base;
+    sbEl.value = market.shuibei;
+    recEl.value = market.recycle;
+
+    baseEl.addEventListener('input', () => {
+      market.base = parseFloat(baseEl.value) || 0;
+      saveState();
+      renderPrices();
+      runCalc();
+    });
+    sbEl.addEventListener('input', () => {
+      market.shuibei = parseFloat(sbEl.value) || 0;
+      const sbBrand = brands.find(b => b.id === 'shuibei_j');
+      if (sbBrand) sbBrand.price = market.shuibei;
+      saveState();
+      renderPrices();
+      runCalc();
+    });
+    recEl.addEventListener('input', () => {
+      market.recycle = parseFloat(recEl.value) || 0;
+      saveState();
+      runCalc();
+    });
+  }
+
+  function renderPrices() {
+    const retailBrands = brands.filter(b => b.cat !== 'wholesale');
+    const avg = retailBrands.reduce((s, b) => s + Number(b.price), 0) / (retailBrands.length || 1);
+    document.getElementById('avgBrandPrice').innerHTML = `¥${Math.round(avg)} <small>/克</small>`;
+    document.getElementById('calcBaseBadge').textContent = `大盘基准 ¥${market.base}/g`;
+
+    const list = brands.filter(b => currentBrandCat === 'all' || b.cat === currentBrandCat);
+
+    // Desktop table
+    const tbody = document.getElementById('priceTableBody');
+    tbody.innerHTML = list.map(b => {
+      const diff = (b.price - market.base).toFixed(0);
+      const diffPct = market.base ? (((b.price - market.base) / market.base) * 100).toFixed(1) : '0';
+      const badgeCls = b.cat === 'hk' ? 'tag-gold' : (b.cat === 'wholesale' ? 'tag-green' : 'tag-blue');
+      return `
+        <tr>
+          <td>
+            <div style="font-weight:700;font-size:14px;">${b.name}</div>
+            <span class="tag ${badgeCls}" style="margin-top:3px;">${b.badge}</span>
+          </td>
+          <td>
+            <input class="inline-price-input" type="number" step="1" value="${b.price}" onchange="updateBrandPrice('${b.id}', this.value)" />
+          </td>
+          <td>
+            <span style="font-weight:700;color:${diff > 250 ? 'var(--orange)' : 'var(--green)'};">+¥${diff}</span>
+            <div style="font-size:11px;color:var(--text-muted);">+${diffPct}%</div>
+          </td>
+          <td>${b.discount}</td>
+          <td>${b.labor}</td>
+          <td style="max-width:260px;font-size:12px;color:var(--text-muted);">${b.tip}</td>
+          <td><button class="btn btn-sm" onclick="jumpToCalc('${b.id}')">去算工费</button></td>
+        </tr>
+      `;
+    }).join('');
+
+    // Mobile cards
+    const mWrap = document.getElementById('mobilePriceCards');
+    mWrap.innerHTML = list.map(b => {
+      const diff = (b.price - market.base).toFixed(0);
+      const badgeCls = b.cat === 'hk' ? 'tag-gold' : (b.cat === 'wholesale' ? 'tag-green' : 'tag-blue');
+      return `
+        <div class="m-brand-card">
+          <div class="m-brand-top">
+            <div class="m-brand-name">${b.name} <span class="tag ${badgeCls}">${b.badge}</span></div>
+            <div style="display:flex;align-items:center;gap:4px;">
+              <span style="font-size:12px;color:var(--text-muted);">¥</span>
+              <input class="inline-price-input" type="number" step="1" value="${b.price}" onchange="updateBrandPrice('${b.id}', this.value)" />
+            </div>
+          </div>
+          <div class="m-brand-meta">
+            <div><span>比大盘贵</span><strong style="color:${diff > 250 ? 'var(--orange)' : 'var(--green)'};">+¥${diff}/g</strong></div>
+            <div><span>克减空间</span><strong>${b.discount}</strong></div>
+            <div><span>常规工费</span><strong>${b.labor}</strong></div>
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+            <div class="m-brand-tip" style="flex:1;">💡 ${b.tip}</div>
+            <button class="btn btn-sm btn-primary" onclick="jumpToCalc('${b.id}')">算价</button>
+          </div>
+        </div>
+      `;
+    }).join('');
+
+    populateCalcBrandSelect();
+  }
+
+  function updateBrandPrice(id, val) {
+    const b = brands.find(x => x.id === id);
+    if (!b) return;
+    b.price = parseFloat(val) || 0;
+    if (id === 'shuibei_j') {
+      market.shuibei = b.price;
+      document.getElementById('shuibeiGoldInput').value = b.price;
+    }
+    saveState();
+    renderPrices();
+    runCalc();
+    showToast(`已更新 ${b.name} 价格为 ¥${b.price}/g`);
+  }
+
+  function sortPrices(by) {
+    brands.sort((a, b) => a.price - b.price);
+    renderPrices();
+    showToast('已按克价从低到高排序');
+  }
+
+  function resetPrices() {
+    market = { ...DEFAULT_MARKET };
+    brands = JSON.parse(JSON.stringify(DEFAULT_BRANDS));
+    saveState();
+    initMarketInputs();
+    renderPrices();
+    runCalc();
+    showToast('已恢复默认参考行情');
+  }
+
+  document.querySelectorAll('#brandFilterBar .pill').forEach(p => {
+    p.addEventListener('click', () => {
+      document.querySelectorAll('#brandFilterBar .pill').forEach(x => x.classList.remove('active'));
+      p.classList.add('active');
+      currentBrandCat = p.dataset.cat;
+      renderPrices();
+    });
+  });
+
+  function jumpToCalc(brandId) {
+    switchTab('calculator');
+    setCalcMode('gram');
+    document.getElementById('calcBrandSelect').value = brandId;
+    applyBrandToCalc();
+  }
+
+  // ==================== TAB 2: CALCULATOR ====================
+  function populateCalcBrandSelect() {
+    const sel = document.getElementById('calcBrandSelect');
+    const prev = sel.value;
+    sel.innerHTML = `<option value="custom">自定义挂牌价</option>` +
+      brands.map(b => `<option value="${b.id}">${b.name} (¥${b.price}/g)</option>`).join('');
+    if (prev && [...sel.options].some(o => o.value === prev)) sel.value = prev;
+    else sel.value = 'lukfook';
+  }
+
+  function applyBrandToCalc() {
+    const id = document.getElementById('calcBrandSelect').value;
+    const b = brands.find(x => x.id === id);
+    if (b) {
+      document.getElementById('inListPrice').value = b.price;
+      if (b.id === 'shuibei_j') {
+        document.getElementById('inDiscountPerGram').value = 0;
+        document.getElementById('inLaborFee').value = 18;
+        document.getElementById('inLaborDiscount').value = '1';
+      } else if (b.id === 'bank_bar') {
+        document.getElementById('inDiscountPerGram').value = 0;
+        document.getElementById('inLaborFee').value = 0;
+        document.getElementById('inLaborDiscount').value = '0';
+      }
+      runCalc();
+    }
+  }
+
+  function setCalcMode(mode) {
+    currentCalcMode = mode;
+    document.getElementById('modeGramBtn').classList.toggle('active', mode === 'gram');
+    document.getElementById('modeFixedBtn').classList.toggle('active', mode === 'fixed');
+    document.getElementById('gramInputs').style.display = mode === 'gram' ? 'grid' : 'none';
+    document.getElementById('fixedInputs').style.display = mode === 'fixed' ? 'grid' : 'none';
+    runCalc();
+  }
+
+  function resetCalc() {
+    document.getElementById('inWeight').value = 15;
+    document.getElementById('inDiscountPerGram').value = 30;
+    document.getElementById('inLaborFee').value = 60;
+    document.getElementById('inLaborDiscount').value = '0.5';
+    document.getElementById('inCoupon').value = 0;
+    document.getElementById('inFixedPrice').value = 4800;
+    document.getElementById('inFixedDiscount').value = 0.88;
+    document.getElementById('inFixedWeight').value = 2.8;
+    document.getElementById('inFixedCoupon').value = 0;
+    runCalc();
+  }
+
+  function runCalc() {
+    let total = 0, weight = 0, actualLabor = 0, label = '';
+    if (currentCalcMode === 'gram') {
+      const listP = parseFloat(document.getElementById('inListPrice').value) || 0;
+      weight = parseFloat(document.getElementById('inWeight').value) || 0;
+      const discG = parseFloat(document.getElementById('inDiscountPerGram').value) || 0;
+      const lType = document.getElementById('inLaborType').value;
+      const lFee = parseFloat(document.getElementById('inLaborFee').value) || 0;
+      const lDisc = parseFloat(document.getElementById('inLaborDiscount').value);
+      const coupon = parseFloat(document.getElementById('inCoupon').value) || 0;
+
+      const rawLabor = lType === 'perGram' ? lFee * weight : lFee;
+      actualLabor = rawLabor * lDisc;
+      total = Math.max(0, (listP - discG) * weight + actualLabor - coupon);
+
+      const sel = document.getElementById('calcBrandSelect');
+      label = sel.options[sel.selectedIndex] ? sel.options[sel.selectedIndex].text.split(' ')[0] : '按克款';
+    } else {
+      const fPrice = parseFloat(document.getElementById('inFixedPrice').value) || 0;
+      const fDisc = parseFloat(document.getElementById('inFixedDiscount').value) || 1;
+      weight = parseFloat(document.getElementById('inFixedWeight').value) || 0;
+      const fCoupon = parseFloat(document.getElementById('inFixedCoupon').value) || 0;
+      total = Math.max(0, fPrice * fDisc - fCoupon);
+      // 一口价模式下，超出“大盘+合理品牌溢价”的视作隐形工费/水分
+      const rawGoldVal = market.base * weight;
+      actualLabor = Math.max(0, total - rawGoldVal);
+      label = (document.getElementById('inFixedName').value.trim() || '一口价款式') + '(一口价)';
+    }
+
+    const unitPrice = weight > 0 ? total / weight : 0;
+    const overBase = unitPrice - market.base;
+    const shuibeiTotal = (market.shuibei + 18) * weight; // 水贝首饰+约18元均工费
+    const overShuibei = total - shuibeiTotal;
+    const recycleVal = market.recycle * weight;
+    const recycleLoss = total - recycleVal;
+
+    // Update outputs
+    document.getElementById('outTotal').textContent = `¥${Math.round(total).toLocaleString()}`;
+    document.getElementById('outUnit').textContent = `¥${unitPrice.toFixed(1)}/g`;
+    document.getElementById('outLabor').textContent = currentCalcMode === 'gram'
+      ? `¥${Math.round(actualLabor).toLocaleString()} (${weight ? (actualLabor/weight).toFixed(1) : 0}元/g)`
+      : `约 ¥${Math.round(actualLabor).toLocaleString()} (隐形溢价)`;
+    document.getElementById('outOverBase').textContent = `${overBase >= 0 ? '+' : ''}¥${overBase.toFixed(1)}/g`;
+    document.getElementById('outOverShuibei').textContent = `${overShuibei >= 0 ? '+' : ''}¥${Math.round(overShuibei).toLocaleString()}`;
+    document.getElementById('outRecycleLoss').textContent = `-¥${Math.round(Math.max(0, recycleLoss)).toLocaleString()} (${total ? ((Math.max(0, recycleLoss)/total)*100).toFixed(0) : 0}%)`;
+
+    // Breakdown bar
+    const rawGold = market.base * weight;
+    let goldPct = total > 0 ? Math.min(100, (rawGold / total) * 100) : 0;
+    let laborPct = 0, premPct = 0;
+    if (currentCalcMode === 'gram') {
+      laborPct = total > 0 ? Math.min(100 - goldPct, (actualLabor / total) * 100) : 0;
+      premPct = Math.max(0, 100 - goldPct - laborPct);
+    } else {
+      laborPct = Math.max(0, 100 - goldPct);
+      premPct = 0;
+    }
+    document.getElementById('barGold').style.width = goldPct.toFixed(1) + '%';
+    document.getElementById('barPrem').style.width = premPct.toFixed(1) + '%';
+    document.getElementById('barLabor').style.width = laborPct.toFixed(1) + '%';
+    document.getElementById('pctGold').textContent = goldPct.toFixed(1) + '%';
+    document.getElementById('pctPrem').textContent = premPct.toFixed(1) + '%';
+    document.getElementById('pctLabor').textContent = laborPct.toFixed(1) + '%';
+
+    // Verdict logic
+    const vbox = document.getElementById('verdictBox');
+    const vTitle = document.getElementById('verdictTitle');
+    const vDesc = document.getElementById('verdictDesc');
+    const tipBox = document.getElementById('calcNegotiationTip');
+
+    vbox.className = 'verdict-banner ';
+    if (unitPrice <= market.shuibei + 35) {
+      vbox.classList.add('verdict-green');
+      vTitle.textContent = '🟢 极高性价比 · 闭眼冲！';
+      vDesc.textContent = `折合 ¥${unitPrice.toFixed(1)}/克，几乎贴近水贝批发/银行金条价，溢价极低，保值率拉满。`;
+      tipBox.innerHTML = '💡 <b>实操建议：</b>价格非常漂亮！付款前记得【当场复称、验钢印、发票写明克重纯度】即可放心拿下。';
+    } else if (unitPrice <= market.base + 320) {
+      vbox.classList.add('verdict-yellow');
+      vTitle.textContent = '🟡 合理大牌价 · 还能再磨工费';
+      vDesc.textContent = `折合 ¥${unitPrice.toFixed(1)}/克，属于主流品牌专柜正常偏优惠区间，但比水贝贵了约 ¥${Math.round(Math.max(0, overShuibei))}。`;
+      tipBox.innerHTML = `💡 <b>砍价建议：</b>尝试问柜姐“工费能不能再打个折/免掉？或者叠加商场满减券？”每多磨掉15元/克，这件就能再省 <b>¥${Math.round(15*weight)}</b>！`;
+    } else if (unitPrice <= market.base + 450) {
+      vbox.classList.add('verdict-orange');
+      vTitle.textContent = '🟠 偏贵预警 · 建议死磕工费或换家';
+      vDesc.textContent = `折合 ¥${unitPrice.toFixed(1)}/克，每克比大盘贵了 ¥${overBase.toFixed(0)}，品牌和工费水分偏重。`;
+      tipBox.innerHTML = `💡 <b>反制建议：</b>告诉柜姐“隔壁同款算下来才 ¥${(unitPrice - 50).toFixed(0)}/克，你工费不给我打到3折我就去那边了”，或者直接去水贝/换家比价。`;
+    } else {
+      vbox.classList.add('verdict-red');
+      vTitle.textContent = '🔴 血亏预警 · 疑似一口价/天价工费！';
+      vDesc.textContent = `折合高达 ¥${unitPrice.toFixed(1)}/克！买到手瞬间缩水 ${total ? ((recycleLoss/total)*100).toFixed(0) : 0}%，极易踩坑！`;
+      tipBox.innerHTML = '💡 <b>紧急止损：</b>除非你极度喜欢这个独家设计且完全不在乎保值，否则<b>强烈建议放下走人</b>！同等预算去买按克素金能多买出一大截克重。';
+    }
+
+    lastCalcResult = {
+      id: Date.now(),
+      label,
+      weight,
+      total: Math.round(total),
+      unitPrice: Number(unitPrice.toFixed(1)),
+      labor: Math.round(actualLabor),
+      mode: currentCalcMode
+    };
+  }
+
+  function saveToCompare() {
+    if (!lastCalcResult || lastCalcResult.weight <= 0) return showToast('请先输入有效克重');
+    compareItems.unshift(lastCalcResult);
+    if (compareItems.length > 10) compareItems.pop();
+    saveState();
+    renderCompare();
+    showToast('已加入逛街比价单！');
+  }
+
+  function removeCompare(id) {
+    compareItems = compareItems.filter(x => x.id !== id);
+    saveState();
+    renderCompare();
+  }
+
+  function clearCompare() {
+    compareItems = [];
+    saveState();
+    renderCompare();
+    showToast('已清空比价单');
+  }
+
+  function renderCompare() {
+    const el = document.getElementById('compareList');
+    if (!compareItems.length) {
+      el.innerHTML = `<div style="text-align:center;padding:18px;color:var(--text-muted);font-size:13px;">还没有比价记录。在上面算完一家店的价格，点“加入比价单”即可横向PK！</div>`;
+      return;
+    }
+    const minUnit = Math.min(...compareItems.map(x => x.unitPrice));
+    el.innerHTML = compareItems.map(item => `
+      <div class="compare-item" style="${item.unitPrice === minUnit ? 'border-color:var(--green);background:var(--green-bg);' : ''}">
+        <div>
+          <div style="font-weight:700;font-size:14px;">
+            ${item.label} ${item.unitPrice === minUnit ? '<span class="tag tag-green">🏆 当前最划算</span>' : ''}
+          </div>
+          <div style="font-size:12px;color:var(--text-muted);">克重 ${item.weight}g · 总价 ¥${item.total.toLocaleString()} · 工费/水分 ¥${item.labor}</div>
+        </div>
+        <div style="display:flex;align-items:center;gap:10px;">
+          <div style="text-align:right;">
+            <div style="font-size:16px;font-weight:800;color:var(--gold-dark);">¥${item.unitPrice}/g</div>
+            <div style="font-size:11px;color:var(--text-muted);">折合单克</div>
+          </div>
+          <button class="btn btn-sm" onclick="removeCompare(${item.id})">删</button>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  // ==================== TAB 3: TRAPS & CHECKLIST ====================
+  function renderTraps() {
+    document.getElementById('trapsContainer').innerHTML = TRAPS.map((t, idx) => `
+      <div class="accordion-item ${idx === 0 ? 'open' : ''}">
+        <button class="accordion-head" onclick="this.parentElement.classList.toggle('open')">
+          <span>${t.title} <span class="tag ${t.tagCls}" style="margin-left:4px;">${t.tag}</span></span>
+          <span class="arrow">▼</span>
+        </button>
+        <div class="accordion-body">
+          <div class="trap-row"><b>🎭 常见话术：</b><span style="color:var(--text-muted);">${t.talk}</span></div>
+          <div class="trap-row"><b>🔍 真实套路：</b>${t.truth}</div>
+          <div class="trap-row" style="color:var(--green);"><b>🛡️ 反制绝招：</b>${t.counter}</div>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  function renderChecklist() {
+    let total = 0, done = 0;
+    const html = CHECKLIST.map((g, gi) => {
+      const itemsHtml = g.items.map((text, ii) => {
+        const key = `${gi}_${ii}`;
+        const isChecked = !!checkedState[key];
+        total++;
+        if (isChecked) done++;
+        return `
+          <label class="check-item ${isChecked ? 'checked' : ''}">
+            <input type="checkbox" ${isChecked ? 'checked' : ''} onchange="toggleCheck('${key}', this.checked)" />
+            <span>${text}</span>
+          </label>
+        `;
+      }).join('');
+      return `<div class="check-group-title">${g.group}</div>${itemsHtml}`;
+    }).join('');
+    document.getElementById('checklistContainer').innerHTML = html;
+    document.getElementById('checkProgress').textContent = `${done} / ${total} 已完成`;
+  }
+
+  function toggleCheck(key, val) {
+    checkedState[key] = val;
+    saveState();
+    renderChecklist();
+  }
+
+  function resetChecklist() {
+    checkedState = {};
+    saveState();
+    renderChecklist();
+    showToast('已重置清单');
+  }
+
+  // ==================== TAB 4: SCRIPTS ====================
+  function renderScripts(cat = 'all') {
+    const list = SCRIPTS.filter(s => cat === 'all' || s.cat === cat);
+    document.getElementById('scriptsContainer').innerHTML = list.map((s, idx) => `
+      <div class="script-card">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+          <div style="font-weight:700;font-size:15px;">${s.title}</div>
+          <button class="btn btn-sm" onclick="copyText(${JSON.stringify(s.quote).replace(/"/g, '&quot;')})">复制话术</button>
+        </div>
+        <div class="script-quote">${s.quote}</div>
+        <div class="script-why">💡 ${s.why}</div>
+      </div>
+    `).join('');
+  }
+
+  document.querySelectorAll('#scriptFilterBar .pill').forEach(p => {
+    p.addEventListener('click', () => {
+      document.querySelectorAll('#scriptFilterBar .pill').forEach(x => x.classList.remove('active'));
+      p.classList.add('active');
+      renderScripts(p.dataset.sc);
+    });
+  });
+
+  function copyText(text) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(() => showToast('话术已复制！'));
+    } else {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      showToast('话术已复制！');
+    }
+  }
+
+  // ==================== TAB 5: INTEL & NOTES ====================
+  function renderIntel(cat = 'all') {
+    const list = INTELS.filter(i => cat === 'all' || i.cat === cat);
+    document.getElementById('intelContainer').innerHTML = list.map(i => `
+      <div class="intel-card">
+        <div class="intel-meta">
+          <span class="tag tag-gold">${i.source}</span>
+          <span>${i.time}</span>
+        </div>
+        <div class="intel-title">${i.title}</div>
+        <div class="intel-body">${i.body}</div>
+      </div>
+    `).join('');
+  }
+
+  document.querySelectorAll('#intelFilterBar .pill').forEach(p => {
+    p.addEventListener('click', () => {
+      document.querySelectorAll('#intelFilterBar .pill').forEach(x => x.classList.remove('active'));
+      p.classList.add('active');
+      renderIntel(p.dataset.ic);
+    });
+  });
+
+  function addNote() {
+    const shop = document.getElementById('noteShop').value.trim();
+    const quote = document.getElementById('noteQuote').value.trim();
+    const detail = document.getElementById('noteDetail').value.trim();
+    if (!shop && !quote) return showToast('请至少填写店铺名或报价');
+    userNotes.unshift({
+      id: Date.now(),
+      shop: shop || '未命名店铺',
+      quote: quote || '无报价摘要',
+      detail,
+      time: new Date().toLocaleString('zh-CN', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' })
+    });
+    saveState();
+    document.getElementById('noteShop').value = '';
+    document.getElementById('noteQuote').value = '';
+    document.getElementById('noteDetail').value = '';
+    renderNotes();
+    showToast('已保存探店记录');
+  }
+
+  function deleteNote(id) {
+    userNotes = userNotes.filter(n => n.id !== id);
+    saveState();
+    renderNotes();
+  }
+
+  function renderNotes() {
+    const el = document.getElementById('notesList');
+    if (!userNotes.length) {
+      el.innerHTML = `<div style="font-size:12px;color:var(--text-muted);text-align:center;padding:12px;">暂无探店记录，逛街问完价可以随手记在这里~</div>`;
+      return;
+    }
+    el.innerHTML = userNotes.map(n => `
+      <div class="compare-item">
+        <div style="flex:1;">
+          <div style="font-weight:700;font-size:14px;">${n.shop} <span style="font-size:11px;font-weight:400;color:var(--text-muted);">${n.time}</span></div>
+          <div style="font-size:13px;color:var(--gold-dark);font-weight:600;margin-top:2px;">${n.quote}</div>
+          ${n.detail ? `<div style="font-size:12px;color:var(--text-muted);margin-top:2px;">${n.detail}</div>` : ''}
+        </div>
+        <button class="btn btn-sm" onclick="deleteNote(${n.id})">删</button>
+      </div>
+    `).join('');
+  }
+
+  // ==================== LIVE API SYNC ====================
+  const CLOUD_SCF_BASE = 'https://1314223015-fgpv425n1v.ap-guangzhou.tencentscf.com';
+  const API_BASE = (location.hostname === 'localhost' || location.hostname === '127.0.0.1' || /^192\.168\.|^10\.|^172\./.test(location.hostname))
+    ? ''
+    : CLOUD_SCF_BASE;
+  let isBackendOnline = false;
+  let currentLanUrl = '';
+  let autoRefreshTimer = null;
+
+  function formatChinaTime(isoStr, fallback) {
+    if (isoStr) {
+      const d = new Date(isoStr);
+      if (!isNaN(d.getTime())) return d.toLocaleTimeString('zh-CN', { hour12: false });
+    }
+    return fallback || new Date().toLocaleTimeString('zh-CN', { hour12: false });
+  }
+
+  async function fetchServerInfo() {
+    try {
+      if (location.protocol === 'file:' || location.protocol === 'content:') {
+        isBackendOnline = true;
+        currentLanUrl = '';
+        const strongEl = document.querySelector('#lanBanner strong');
+        if (strongEl) strongEl.textContent = '☁️ 已直连腾讯云广州实时接口（国内免梯子、0 费用、永久有效）';
+        document.getElementById('lanUrlText').textContent = '直接用手机/电脑浏览器打开本文件即可实时刷新最新金价与小道消息！';
+        return;
+      }
+      if (API_BASE === CLOUD_SCF_BASE && location.protocol.startsWith('http')) {
+        isBackendOnline = true;
+        currentLanUrl = window.location.href;
+        document.getElementById('lanUrlText').textContent = currentLanUrl;
+        const strongEl = document.querySelector('#lanBanner strong');
+        if (strongEl) strongEl.textContent = '☁️ 腾讯云在线网址（手机/电脑随时随地直接打开）：';
+        return;
+      }
+      const r = await fetch(API_BASE + '/api/info', { signal: AbortSignal.timeout(4000) });
+      if (!r.ok) return;
+      const info = await r.json();
+      isBackendOnline = true;
+      currentLanUrl = info.isCloud ? (location.protocol.startsWith('http') ? window.location.href : info.publicUrl) : ((info.lanUrls && info.lanUrls[0]) || info.localUrl);
+      document.getElementById('lanUrlText').textContent = currentLanUrl;
+      if (info.isCloud) {
+        const strongEl = document.querySelector('#lanBanner strong');
+        if (strongEl) strongEl.textContent = '☁️ 腾讯云在线网址（手机/电脑随时随地直接打开）：';
+      }
+    } catch (e) {
+      isBackendOnline = false;
+      document.getElementById('lanUrlText').textContent = window.location.href;
+    }
+  }
+
+  function toggleLanBanner() {
+    document.getElementById('lanBanner').classList.toggle('show');
+  }
+
+  function copyLanUrl() {
+    if (!currentLanUrl) return showToast('请先双击「一键启动.bat」启动服务');
+    copyText(currentLanUrl);
+  }
+
+  function setLiveStatus(online, timeStr) {
+    const dot = document.getElementById('liveDot');
+    const txt = document.getElementById('liveStatusText');
+    const tb = document.getElementById('liveTimeBadge');
+    if (online) {
+      txt.innerHTML = `<span class="live-dot" id="liveDot"></span>实时行情已连接`;
+      tb.textContent = timeStr ? `最近拉取：${timeStr}` : '';
+    } else {
+      txt.innerHTML = `<span class="live-dot offline" id="liveDot"></span>离线参考模式（双击 一键启动.bat 开启实时拉取）`;
+      tb.textContent = '';
+    }
+  }
+
+  async function fetchLivePrices(force = false) {
+    const btn = document.getElementById('refreshAllBtn');
+    if (force && btn) { btn.disabled = true; btn.textContent = '⏳ 拉取中...'; }
+    try {
+      const r = await fetch(`${API_BASE}/api/prices${force ? '?force=1' : ''}`, { signal: AbortSignal.timeout(10000) });
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      const data = await r.json();
+      isBackendOnline = true;
+
+      // If cloud container didn't get London XAU spot, supplement directly from public spot API
+      if (data.market && !data.market.londonXau) {
+        try {
+          const [gRes, fxRes] = await Promise.all([
+            fetch('https://api.gold-api.com/price/XAU', { signal: AbortSignal.timeout(4000) }),
+            fetch('https://open.er-api.com/v6/latest/USD', { signal: AbortSignal.timeout(4000) })
+          ]);
+          if (gRes.ok && fxRes.ok) {
+            const g = await gRes.json();
+            const fx = await fxRes.json();
+            const cny = fx.rates && fx.rates.CNY;
+            if (g.price && cny) {
+              data.market.londonXau = Number(g.price.toFixed(2));
+              data.market.base = Number(((g.price * cny) / 31.1034768).toFixed(2));
+              if (!data.sources.includes('国际现货金实时')) data.sources.unshift('国际现货金实时');
+            }
+          }
+        } catch (_) {}
+      }
+
+      const localTime = formatChinaTime(data.fetchedAt, data.fetchedAtLocal);
+
+      if (data.market) {
+        market.base = data.market.base || market.base;
+        market.shuibei = data.market.shuibei || market.shuibei;
+        market.recycle = data.market.recycle || market.recycle;
+
+        document.getElementById('baseGoldInput').value = market.base;
+        document.getElementById('shuibeiGoldInput').value = market.shuibei;
+        document.getElementById('recycleGoldInput').value = market.recycle;
+
+        // Ticker strip
+        document.getElementById('tkLondon').textContent = data.market.londonXau ? `$${data.market.londonXau}/oz` : '--';
+        const chg = Number(data.market.changePct || 0);
+        const chgEl = document.getElementById('tkChange');
+        chgEl.textContent = chg ? `${chg > 0 ? '+' : ''}${chg.toFixed(2)}%` : '实时同步';
+        chgEl.className = chg >= 0 ? 'up' : 'down';
+        document.getElementById('tkHighLow').textContent = (data.market.high && data.market.low)
+          ? `¥${data.market.high} / ¥${data.market.low}` : `水贝 ¥${market.shuibei}/g`;
+        document.getElementById('tkAutd').textContent = data.market.autd ? `¥${data.market.autd}/g` : `回收 ¥${market.recycle}/g`;
+        document.getElementById('tkSources').textContent = '数据源：' + ((data.sources && data.sources.join(' · ')) || '腾讯云实时抓取');
+      }
+
+      if (Array.isArray(data.brands) && data.brands.length) {
+        brands = data.brands;
+      }
+
+      saveState();
+      renderPrices();
+      runCalc();
+      setLiveStatus(true, localTime);
+
+      const strip = document.getElementById('tickerStrip');
+      strip.classList.remove('flash-update');
+      void strip.offsetWidth;
+      strip.classList.add('flash-update');
+
+      if (force) showToast(`已拉取最新实时金价 (${localTime})`);
+    } catch (err) {
+      // Fallback: try CORS-friendly public international gold API directly from browser
+      try {
+        const [gRes, fxRes] = await Promise.all([
+          fetch('https://api.gold-api.com/price/XAU', { signal: AbortSignal.timeout(5000) }),
+          fetch('https://open.er-api.com/v6/latest/USD', { signal: AbortSignal.timeout(5000) })
+        ]);
+        if (gRes.ok && fxRes.ok) {
+          const g = await gRes.json();
+          const fx = await fxRes.json();
+          const cny = fx.rates && fx.rates.CNY;
+          if (g.price && cny) {
+            const gramCny = Number(((g.price * cny) / 31.1034768).toFixed(2));
+            market.base = gramCny;
+            document.getElementById('baseGoldInput').value = market.base;
+            document.getElementById('tkLondon').textContent = `$${Number(g.price).toFixed(2)}/oz`;
+            document.getElementById('tkSources').textContent = '数据源：国际现货金直连(启动本地服务可同步品牌价与小道消息)';
+            saveState();
+            renderPrices();
+            runCalc();
+            setLiveStatus(true, new Date().toLocaleTimeString('zh-CN', { hour12: false }) + ' (国际大盘)');
+            if (force) showToast('已直连更新国际大盘金价！');
+            return;
+          }
+        }
+      } catch (_) {}
+      setLiveStatus(false);
+      if (force) showToast('未连接实时服务，请双击目录中的「一键启动.bat」');
+    } finally {
+      if (btn) { btn.disabled = false; btn.textContent = '🔄 立即拉取最新'; }
+    }
+  }
+
+  async function fetchLiveIntel(q = '', force = false) {
+    const container = document.getElementById('liveIntelContainer');
+    const metaEl = document.getElementById('liveIntelMeta');
+    const btn = document.getElementById('refreshIntelBtn');
+    if (btn) { btn.disabled = true; btn.textContent = '⏳ 拉取中...'; }
+    try {
+      const qs = new URLSearchParams();
+      if (q) qs.set('q', q);
+      if (force) qs.set('force', '1');
+      const r = await fetch(API_BASE + '/api/intel?' + qs.toString(), { signal: AbortSignal.timeout(10000) });
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      const data = await r.json();
+      const localTime = formatChinaTime(data.fetchedAt, data.fetchedAtLocal);
+      metaEl.innerHTML = `最近拉取：<b>${localTime}</b> · 关键词：<b>${data.query}</b> · <span style="color:var(--green);font-weight:600;">已自动过滤 ${data.filteredOutCount || 0} 条水军/广告/股票杂讯</span>`;
+
+      if (!data.items || !data.items.length) {
+        container.innerHTML = `<div style="text-align:center;padding:18px;color:var(--text-muted);font-size:13px;">暂未匹配到“${q}”的近期纯净情报，试试换个关键词（如：水贝、金饰、周大福、六福）</div>`;
+      } else {
+        container.innerHTML = data.items.map(item => `
+          <div class="intel-card">
+            <div class="intel-meta">
+              <span class="tag tag-green">📡 ${item.tag}</span>
+              <span class="tag tag-gold">${item.source}</span>
+              <span>${item.date}</span>
+            </div>
+            <div class="intel-title">${item.title}</div>
+            ${item.content ? `<div class="intel-body" style="margin-bottom:6px;">${item.content}...</div>` : ''}
+            ${item.url ? `<a class="intel-link" href="${item.url}" target="_blank" rel="noopener noreferrer">查看原文详情 ↗</a>` : ''}
+          </div>
+        `).join('');
+      }
+      if (force) showToast(`已拉取 ${data.items ? data.items.length : 0} 条最新实时情报`);
+    } catch (e) {
+      container.innerHTML = `<div style="background:var(--yellow-bg);border:1px solid #fde68a;border-radius:10px;padding:12px;font-size:13px;color:var(--yellow);">
+        ⚠️ 当前是直接打开本地 HTML 文件，浏览器跨域限制无法直接抓取新闻源。<br/>
+        <b>解决方法：</b>双击文件夹里的 <code>一键启动.bat</code>，即可开启实时拉取服务（电脑和手机都能一键刷新最新金价与全网小道消息）！
+      </div>`;
+    } finally {
+      if (btn) { btn.disabled = false; btn.textContent = '🔄 立即拉取最新消息'; }
+    }
+  }
+
+  function searchLiveIntel() {
+    const q = document.getElementById('intelSearchInput').value.trim();
+    document.querySelectorAll('#liveKeywordBar .pill').forEach(p => p.classList.remove('active'));
+    fetchLiveIntel(q, true);
+  }
+
+  function quickIntelSearch(el, kw) {
+    document.querySelectorAll('#liveKeywordBar .pill').forEach(p => p.classList.remove('active'));
+    el.classList.add('active');
+    document.getElementById('intelSearchInput').value = kw;
+    fetchLiveIntel(kw, true);
+  }
+
+  async function refreshAllLive(force = true) {
+    await Promise.all([
+      fetchLivePrices(force),
+      fetchLiveIntel(document.getElementById('intelSearchInput')?.value.trim() || '', force)
+    ]);
+  }
+
+  function setupAutoRefresh() {
+    const toggle = document.getElementById('autoRefreshToggle');
+    const restart = () => {
+      if (autoRefreshTimer) clearInterval(autoRefreshTimer);
+      if (toggle.checked) {
+        autoRefreshTimer = setInterval(() => {
+          fetchLivePrices(false);
+        }, 30000);
+      }
+    };
+    toggle.addEventListener('change', restart);
+    restart();
+  }
+
+  // ==================== INIT ====================
+  initMarketInputs();
+  renderPrices();
+  runCalc();
+  renderCompare();
+  renderTraps();
+  renderChecklist();
+  renderScripts();
+  renderIntel();
+  renderNotes();
+  fetchServerInfo();
+  fetchLivePrices(false);
+  fetchLiveIntel('', false);
+  setupAutoRefresh();
+</script>
+</body>
+</html>
