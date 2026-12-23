@@ -774,9 +774,10 @@
 
       <div class="filter-bar" id="brandFilterBar">
         <button class="pill active" data-cat="all">全部渠道</button>
+        <button class="pill" data-cat="bank">🏦 银行金条</button>
         <button class="pill" data-cat="hk">港资大牌</button>
         <button class="pill" data-cat="cn">内地品牌</button>
-        <button class="pill" data-cat="wholesale">水贝/银行</button>
+        <button class="pill" data-cat="wholesale">深圳水贝</button>
       </div>
 
       <!-- Desktop Table -->
@@ -1138,8 +1139,14 @@
     { id: 'laomiao', name: '老庙黄金', cat: 'cn', badge: '上海老牌', price: 1105, discount: '30~60元/g', labor: '素金25~50 / 古韵金高', tip: '古韵金系列颜值高但工费不低，节假日商场活动力度大，建议专挑按克款。' },
     { id: 'chngold', name: '中国黄金', cat: 'cn', badge: '央企/加盟多', price: 1106, discount: '40~70元/g', labor: '首饰可谈 / 金条极低', tip: '线下加盟店多注意分辨一口价；其官方投资金条（约806元/g）溢价极低，适合纯存金。' },
     { id: 'caibai', name: '菜百首饰', cat: 'cn', badge: '京城直营', price: 1098, discount: '活动克减/直降', labor: '明码实价偏低', tip: '主流品牌里挂牌价最亲民、几乎不玩套路，回购体系成熟，素金性价比极高。' },
-    { id: 'shuibei_j', name: '深圳水贝 (首饰)', cat: 'wholesale', badge: '批发源头', price: 943, discount: '基本无克减', labor: '10~25元/g', tip: '无大牌溢价！按“水贝金价+低工费”算。务必当场复称、验钢印、出门花10元做国检。' },
-    { id: 'bank_bar', name: '银行投资金条', cat: 'wholesale', badge: '最保值', price: 808, discount: '无', labor: '含在克价内(约12~18元)', tip: '工行/建行/农行等自有金条，最接近大盘价，纯攒金或拿去靠谱老店打金的最优解。' }
+    { id: 'shuibei_j', name: '深圳水贝 (首饰)', cat: 'wholesale', badge: '批发源头', price: 938, discount: '基本无克减', labor: '10~25元/g', tip: '无大牌溢价！按“水贝金价+低工费”算。务必当场复称、验钢印、出门花10元做国检。' },
+    { id: 'ccb_bar', name: '建设银行 · 龙鼎金(浇铸)', cat: 'bank', badge: '浇铸金条', price: 793.6, discount: '大克重更优', labor: '含在克价内(溢价极低)', tip: '建行浇铸投资金条，工艺简单溢价最低！比压制/生肖金条划算，支持本行回购(需塑封证书完好)。' },
+    { id: 'cmb_bar', name: '招商银行 · 招行金条', cat: 'bank', badge: '银行金条', price: 804.0, discount: 'App实时价', labor: '含在克价内(约12~16元)', tip: '招行自营/代理投资金条，流动性好、网点服务佳；以招行App“贵金属”实时挂牌价为准。' },
+    { id: 'icbc_bar', name: '工商银行 · 如意金条', cat: 'bank', badge: '四大行标杆', price: 795.38, discount: '无', labor: '含在克价内(约10~15元)', tip: '工行主力投资金条，本行回购点差极小(通常约4元/g)，纯攒金或买去老店打金的首选之一。' },
+    { id: 'abc_bar', name: '农业银行 · 传世之宝', cat: 'bank', badge: '浇铸/压制', price: 794.49, discount: '无', labor: '含在克价内(约10~15元)', tip: '农行标准投资金条，溢价紧贴上金所大盘，网点覆盖广，建议优先选标准浇铸投资款。' },
+    { id: 'boc_bar', name: '中国银行 · 吉祥金条', cat: 'bank', badge: '四大行', price: 794.24, discount: '无', labor: '含在克价内(约10~15元)', tip: '中行投资金条，国际认可度高、报价紧贴大盘；购买前确认当地经办网点是否支持回购。' },
+    { id: 'pab_bar', name: '平安银行 · 和谐平安金', cat: 'bank', badge: '股份行低溢价', price: 797.1, discount: 'App实时价', labor: '含在克价内(约12~16元)', tip: '股份制银行里溢价较低的代表，报价紧跟四大行，适合平安银行客户顺手配置。' },
+    { id: 'spdb_bar', name: '浦发银行 · 投资金条', cat: 'bank', badge: '银行金条', price: 805.0, discount: 'App实时价', labor: '含在克价内(约15~20元)', tip: '浦发自营投资金条，比四大行略高几元/克，购买前可在手机银行对比实时克价。' }
   ];
 
   const TRAPS = [
@@ -1359,7 +1366,7 @@
   }
 
   function renderPrices() {
-    const retailBrands = brands.filter(b => b.cat !== 'wholesale');
+    const retailBrands = brands.filter(b => b.cat !== 'wholesale' && b.cat !== 'bank');
     const avg = retailBrands.reduce((s, b) => s + Number(b.price), 0) / (retailBrands.length || 1);
     document.getElementById('avgBrandPrice').innerHTML = `¥${Math.round(avg)} <small>/克</small>`;
     document.getElementById('calcBaseBadge').textContent = `大盘基准 ¥${market.base}/g`;
@@ -1369,9 +1376,9 @@
     // Desktop table
     const tbody = document.getElementById('priceTableBody');
     tbody.innerHTML = list.map(b => {
-      const diff = (b.price - market.base).toFixed(0);
+      const diff = (b.price - market.base).toFixed(1);
       const diffPct = market.base ? (((b.price - market.base) / market.base) * 100).toFixed(1) : '0';
-      const badgeCls = b.cat === 'hk' ? 'tag-gold' : (b.cat === 'wholesale' ? 'tag-green' : 'tag-blue');
+      const badgeCls = b.cat === 'hk' ? 'tag-gold' : (b.cat === 'wholesale' || b.cat === 'bank' ? 'tag-green' : 'tag-blue');
       return `
         <tr>
           <td>
@@ -1396,8 +1403,8 @@
     // Mobile cards
     const mWrap = document.getElementById('mobilePriceCards');
     mWrap.innerHTML = list.map(b => {
-      const diff = (b.price - market.base).toFixed(0);
-      const badgeCls = b.cat === 'hk' ? 'tag-gold' : (b.cat === 'wholesale' ? 'tag-green' : 'tag-blue');
+      const diff = (b.price - market.base).toFixed(1);
+      const badgeCls = b.cat === 'hk' ? 'tag-gold' : (b.cat === 'wholesale' || b.cat === 'bank' ? 'tag-green' : 'tag-blue');
       return `
         <div class="m-brand-card">
           <div class="m-brand-top">
@@ -1488,7 +1495,7 @@
         document.getElementById('inDiscountPerGram').value = 0;
         document.getElementById('inLaborFee').value = 18;
         document.getElementById('inLaborDiscount').value = '1';
-      } else if (b.id === 'bank_bar') {
+      } else if (b.cat === 'bank') {
         document.getElementById('inDiscountPerGram').value = 0;
         document.getElementById('inLaborFee').value = 0;
         document.getElementById('inLaborDiscount').value = '0';
