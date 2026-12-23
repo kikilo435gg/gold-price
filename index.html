@@ -617,8 +617,54 @@
     .ticker-item b { font-size: 13px; }
     .up { color: #dc2626; font-weight: 700; }
     .down { color: #16a34a; font-weight: 700; }
-    .flash-update { animation: flashGold 0.8s ease; }
-    @keyframes flashGold { 0% { background: #fef08a; } 100% { background: transparent; } }
+    .flash-update { animation: flashGold 1.2s ease-out; }
+    @keyframes flashGold { 0% { background: #fef3c7; } 100% { background: var(--surface); } }
+
+    /* Smooth price change transitions & delta badges */
+    .kpi-box, .m-brand-card, table.price-table tr {
+      transition: background-color 1.4s ease, border-color 1.2s ease, transform 0.55s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.8s ease;
+      will-change: transform;
+    }
+    .price-rise {
+      background-color: #fff1f2 !important;
+      border-color: #fecdd3 !important;
+      box-shadow: 0 0 0 3px rgba(225, 29, 72, 0.10) !important;
+    }
+    .price-fall {
+      background-color: #ecfdf5 !important;
+      border-color: #a7f3d0 !important;
+      box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.10) !important;
+    }
+    table.price-table tr.price-rise td { background-color: #fff1f2 !important; transition: background-color 1.4s ease; }
+    table.price-table tr.price-fall td { background-color: #ecfdf5 !important; transition: background-color 1.4s ease; }
+    .delta-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      padding: 1px 6px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      margin-left: 5px;
+      vertical-align: middle;
+      animation: deltaPopIn 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+      transition: opacity 0.8s ease, transform 0.8s ease;
+    }
+    .delta-pill.up { background: #ffe4e6; color: #be123c; }
+    .delta-pill.down { background: #dcfce7; color: #15803d; }
+    .delta-pill.fading { opacity: 0; transform: translateY(-3px); }
+    @keyframes deltaPopIn {
+      0% { opacity: 0; transform: translateY(5px) scale(0.9); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .countdown-chip {
+      font-size: 11px;
+      color: var(--text-muted);
+      background: var(--surface-soft);
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-variant-numeric: tabular-nums;
+    }
     .live-search-row {
       display: flex;
       gap: 8px;
@@ -708,8 +754,9 @@
     <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
       <label style="display:inline-flex;align-items:center;gap:4px;cursor:pointer;color:var(--text-muted);font-weight:600;">
         <input type="checkbox" id="autoRefreshToggle" checked style="accent-color:var(--gold-dark);" />
-        自动刷新(30s)
+        自动刷新
       </label>
+      <span id="countdownChip" class="countdown-chip">30s后更新</span>
       <button class="btn btn-sm btn-primary" id="refreshAllBtn" onclick="refreshAllLive(true)">🔄 立即拉取最新</button>
       <button class="btn btn-sm" onclick="toggleLanBanner()">📱 手机直连</button>
     </div>
@@ -733,20 +780,20 @@
   <!-- ==================== TAB 1: 今日金价表 ==================== -->
   <section id="tab-prices" class="section active">
     <div class="kpi-grid">
-      <div class="kpi-box highlight">
-        <div class="kpi-label"><span>上海金交所 Au9999</span><span class="tag tag-gold">可改</span></div>
-        <div class="kpi-value">¥<input type="number" step="0.5" id="baseGoldInput" class="kpi-edit" /> <small>/克</small></div>
+      <div class="kpi-box highlight" id="kpiBaseBox">
+        <div class="kpi-label"><span>上海金交所 Au9999</span><span id="kpiBaseDelta"><span class="tag tag-gold">可改</span></span></div>
+        <div class="kpi-value">¥<input type="number" step="0.01" id="baseGoldInput" class="kpi-edit" /> <small>/克</small></div>
       </div>
-      <div class="kpi-box">
-        <div class="kpi-label"><span>深圳水贝首饰金</span><span class="tag tag-green">含税参考</span></div>
+      <div class="kpi-box" id="kpiShuibeiBox">
+        <div class="kpi-label"><span>深圳水贝首饰金</span><span id="kpiShuibeiDelta"><span class="tag tag-green">含税参考</span></span></div>
         <div class="kpi-value">¥<input type="number" step="1" id="shuibeiGoldInput" class="kpi-edit" /> <small>/克</small></div>
       </div>
-      <div class="kpi-box">
-        <div class="kpi-label"><span>黄金回收参考价</span><span class="tag tag-blue">可改</span></div>
-        <div class="kpi-value">¥<input type="number" step="1" id="recycleGoldInput" class="kpi-edit" /> <small>/克</small></div>
+      <div class="kpi-box" id="kpiRecycleBox">
+        <div class="kpi-label"><span>黄金回收参考价</span><span id="kpiRecycleDelta"><span class="tag tag-blue">可改</span></span></div>
+        <div class="kpi-value">¥<input type="number" step="0.1" id="recycleGoldInput" class="kpi-edit" /> <small>/克</small></div>
       </div>
-      <div class="kpi-box">
-        <div class="kpi-label"><span>主流大牌挂牌均价</span><span class="tag tag-orange">自动算</span></div>
+      <div class="kpi-box" id="kpiAvgBox">
+        <div class="kpi-label"><span>主流大牌挂牌均价</span><span id="kpiAvgDelta"><span class="tag tag-orange">自动算</span></span></div>
         <div class="kpi-value" id="avgBrandPrice">¥1107 <small>/克</small></div>
       </div>
     </div>
@@ -767,7 +814,7 @@
         </div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
           <button class="btn btn-sm btn-primary" onclick="fetchLivePrices(true)">🔄 拉取最新品牌价</button>
-          <button class="btn btn-sm" onclick="sortPrices('price')">按克价从低到高</button>
+          <button class="btn btn-sm" id="sortToggleBtn" onclick="toggleSortOrder()">排序：克价从低到高 ↑</button>
           <button class="btn btn-sm" onclick="resetPrices()">恢复默认</button>
         </div>
       </div>
@@ -1306,6 +1353,13 @@
   let currentBrandCat = 'all';
   let currentCalcMode = 'gram';
   let lastCalcResult = null;
+  let priceSortOrder = 'asc';
+  let hasFetchedLiveOnce = false;
+  let countdownSec = 30;
+  let kpiTimers = {};
+  let rowClearTimer = null;
+  let rowFadeTimer = null;
+  let rowRemoveTimer = null;
 
   function saveState() {
     localStorage.setItem('gold_market_v1', JSON.stringify(market));
@@ -1365,13 +1419,117 @@
     });
   }
 
-  function renderPrices() {
+  function formatDelta(delta) {
+    const absStr = Math.abs(delta).toFixed(2).replace(/\.?0+$/, '');
+    return delta > 0 ? `↑ +${absStr}` : `↓ -${absStr}`;
+  }
+
+  function tweenInputValue(el, fromVal, toVal, decimals = 2, duration = 750) {
+    if (!el || document.activeElement === el) return;
+    const start = performance.now();
+    const diff = toVal - fromVal;
+    if (Math.abs(diff) < 0.001) {
+      el.value = Number(toVal.toFixed(decimals));
+      return;
+    }
+    const step = (now) => {
+      if (document.activeElement === el) return;
+      const t = Math.min(1, (now - start) / duration);
+      const eased = 1 - Math.pow(1 - t, 3);
+      const cur = fromVal + diff * eased;
+      el.value = t < 1 ? Number(cur.toFixed(decimals)) : Number(toVal.toFixed(decimals));
+      if (t < 1) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  }
+
+  function tweenAvgPrice(el, fromVal, toVal, duration = 750) {
+    if (!el) return;
+    const start = performance.now();
+    const diff = toVal - fromVal;
+    if (Math.abs(diff) < 0.5) {
+      el.innerHTML = `¥${Math.round(toVal)} <small>/克</small>`;
+      return;
+    }
+    const step = (now) => {
+      const t = Math.min(1, (now - start) / duration);
+      const eased = 1 - Math.pow(1 - t, 3);
+      el.innerHTML = `¥${Math.round(fromVal + diff * eased)} <small>/克</small>`;
+      if (t < 1) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  }
+
+  function animateKpiChange(boxId, deltaId, defaultBadgeHtml, inputEl, oldVal, newVal, decimals = 2, isAvg = false) {
+    const delta = newVal - oldVal;
+    if (Math.abs(delta) < 0.01) {
+      if (isAvg) {
+        if (inputEl) inputEl.innerHTML = `¥${Math.round(newVal)} <small>/克</small>`;
+      } else if (inputEl && document.activeElement !== inputEl) {
+        inputEl.value = Number(newVal.toFixed(decimals));
+      }
+      return;
+    }
+    if (isAvg) {
+      tweenAvgPrice(inputEl, oldVal, newVal, 750);
+    } else {
+      tweenInputValue(inputEl, oldVal, newVal, decimals, 750);
+    }
+    const box = document.getElementById(boxId);
+    const deltaEl = document.getElementById(deltaId);
+    if (!box || !deltaEl) return;
+    if (kpiTimers[boxId]) {
+      kpiTimers[boxId].forEach(id => clearTimeout(id));
+    }
+    box.classList.remove('price-rise', 'price-fall');
+    void box.offsetWidth;
+    box.classList.add(delta > 0 ? 'price-rise' : 'price-fall');
+    deltaEl.innerHTML = `<span class="delta-pill ${delta > 0 ? 'up' : 'down'}">${formatDelta(delta)}</span>`;
+    kpiTimers[boxId] = [
+      setTimeout(() => box.classList.remove('price-rise', 'price-fall'), 2400),
+      setTimeout(() => {
+        const pill = deltaEl.querySelector('.delta-pill');
+        if (pill) pill.classList.add('fading');
+      }, 5800),
+      setTimeout(() => {
+        deltaEl.innerHTML = defaultBadgeHtml;
+      }, 6600)
+    ];
+  }
+
+  function toggleSortOrder() {
+    priceSortOrder = priceSortOrder === 'asc' ? 'desc' : 'asc';
+    const btn = document.getElementById('sortToggleBtn');
+    if (btn) {
+      btn.textContent = priceSortOrder === 'asc' ? '排序：克价从低到高 ↑' : '排序：克价从高到低 ↓';
+    }
+    renderPrices(true, {});
+    showToast(priceSortOrder === 'asc' ? '已切换：克价从低到高排列' : '已切换：克价从高到低排列');
+  }
+
+  function renderPrices(animate = false, changedMap = {}) {
     const retailBrands = brands.filter(b => b.cat !== 'wholesale' && b.cat !== 'bank');
     const avg = retailBrands.reduce((s, b) => s + Number(b.price), 0) / (retailBrands.length || 1);
-    document.getElementById('avgBrandPrice').innerHTML = `¥${Math.round(avg)} <small>/克</small>`;
+    if (!animate) {
+      document.getElementById('avgBrandPrice').innerHTML = `¥${Math.round(avg)} <small>/克</small>`;
+    }
     document.getElementById('calcBaseBadge').textContent = `大盘基准 ¥${market.base}/g`;
 
-    const list = brands.filter(b => currentBrandCat === 'all' || b.cat === currentBrandCat);
+    // Record old row/card positions for FLIP transition
+    const oldRects = {};
+    if (animate) {
+      document.querySelectorAll('#priceTableBody tr[data-brand-id]').forEach(el => {
+        oldRects['tr_' + el.dataset.brandId] = el.getBoundingClientRect().top;
+      });
+      document.querySelectorAll('#mobilePriceCards .m-brand-card[data-brand-id]').forEach(el => {
+        oldRects['card_' + el.dataset.brandId] = el.getBoundingClientRect().top;
+      });
+    }
+
+    const list = brands
+      .filter(b => currentBrandCat === 'all' || b.cat === currentBrandCat)
+      .slice()
+      .sort((a, b) => priceSortOrder === 'asc' ? (Number(a.price) - Number(b.price)) : (Number(b.price) - Number(a.price)));
 
     // Desktop table
     const tbody = document.getElementById('priceTableBody');
@@ -1379,14 +1537,18 @@
       const diff = (b.price - market.base).toFixed(1);
       const diffPct = market.base ? (((b.price - market.base) / market.base) * 100).toFixed(1) : '0';
       const badgeCls = b.cat === 'hk' ? 'tag-gold' : (b.cat === 'wholesale' || b.cat === 'bank' ? 'tag-green' : 'tag-blue');
+      const ch = changedMap[b.id];
+      const rowCls = ch ? (ch.delta > 0 ? 'price-rise' : 'price-fall') : '';
+      const initVal = (animate && ch) ? ch.oldPrice : b.price;
+      const deltaHtml = ch ? `<span class="delta-pill ${ch.delta > 0 ? 'up' : 'down'}">${formatDelta(ch.delta)}</span>` : '';
       return `
-        <tr>
+        <tr data-brand-id="${b.id}" class="${rowCls}">
           <td>
             <div style="font-weight:700;font-size:14px;">${b.name}</div>
             <span class="tag ${badgeCls}" style="margin-top:3px;">${b.badge}</span>
           </td>
-          <td>
-            <input class="inline-price-input" type="number" step="1" value="${b.price}" onchange="updateBrandPrice('${b.id}', this.value)" />
+          <td style="white-space:nowrap;">
+            <input class="inline-price-input" type="number" step="0.01" value="${initVal}" onchange="updateBrandPrice('${b.id}', this.value)" />${deltaHtml}
           </td>
           <td>
             <span style="font-weight:700;color:${diff > 250 ? 'var(--orange)' : 'var(--green)'};">+¥${diff}</span>
@@ -1405,13 +1567,17 @@
     mWrap.innerHTML = list.map(b => {
       const diff = (b.price - market.base).toFixed(1);
       const badgeCls = b.cat === 'hk' ? 'tag-gold' : (b.cat === 'wholesale' || b.cat === 'bank' ? 'tag-green' : 'tag-blue');
+      const ch = changedMap[b.id];
+      const cardCls = ch ? (ch.delta > 0 ? 'price-rise' : 'price-fall') : '';
+      const initVal = (animate && ch) ? ch.oldPrice : b.price;
+      const deltaHtml = ch ? `<span class="delta-pill ${ch.delta > 0 ? 'up' : 'down'}">${formatDelta(ch.delta)}</span>` : '';
       return `
-        <div class="m-brand-card">
+        <div class="m-brand-card ${cardCls}" data-brand-id="${b.id}">
           <div class="m-brand-top">
             <div class="m-brand-name">${b.name} <span class="tag ${badgeCls}">${b.badge}</span></div>
-            <div style="display:flex;align-items:center;gap:4px;">
+            <div style="display:flex;align-items:center;gap:2px;flex-wrap:nowrap;">
               <span style="font-size:12px;color:var(--text-muted);">¥</span>
-              <input class="inline-price-input" type="number" step="1" value="${b.price}" onchange="updateBrandPrice('${b.id}', this.value)" />
+              <input class="inline-price-input" type="number" step="0.01" value="${initVal}" onchange="updateBrandPrice('${b.id}', this.value)" />${deltaHtml}
             </div>
           </div>
           <div class="m-brand-meta">
@@ -1427,26 +1593,92 @@
       `;
     }).join('');
 
+    if (animate) {
+      // Tween changed brand inputs
+      Object.keys(changedMap).forEach(id => {
+        const ch = changedMap[id];
+        const trInp = document.querySelector(`#priceTableBody tr[data-brand-id="${id}"] .inline-price-input`);
+        const cardInp = document.querySelector(`#mobilePriceCards .m-brand-card[data-brand-id="${id}"] .inline-price-input`);
+        if (trInp) tweenInputValue(trInp, ch.oldPrice, ch.newPrice, 2, 750);
+        if (cardInp) tweenInputValue(cardInp, ch.oldPrice, ch.newPrice, 2, 750);
+      });
+
+      // FLIP smooth row/card reordering
+      const flipEls = [];
+      document.querySelectorAll('#priceTableBody tr[data-brand-id]').forEach(el => {
+        const key = 'tr_' + el.dataset.brandId;
+        if (oldRects[key] !== undefined) {
+          const dy = oldRects[key] - el.getBoundingClientRect().top;
+          if (Math.abs(dy) > 1) {
+            el.style.transition = 'none';
+            el.style.transform = `translateY(${dy}px)`;
+            flipEls.push(el);
+          }
+        }
+      });
+      document.querySelectorAll('#mobilePriceCards .m-brand-card[data-brand-id]').forEach(el => {
+        const key = 'card_' + el.dataset.brandId;
+        if (oldRects[key] !== undefined) {
+          const dy = oldRects[key] - el.getBoundingClientRect().top;
+          if (Math.abs(dy) > 1) {
+            el.style.transition = 'none';
+            el.style.transform = `translateY(${dy}px)`;
+            flipEls.push(el);
+          }
+        }
+      });
+      if (flipEls.length) {
+        flipEls.forEach(el => el.getBoundingClientRect());
+        requestAnimationFrame(() => {
+          flipEls.forEach(el => {
+            el.style.transition = '';
+            el.style.transform = '';
+          });
+        });
+      }
+
+      // Fade out row highlights & delta pills smoothly
+      if (rowClearTimer) clearTimeout(rowClearTimer);
+      if (rowFadeTimer) clearTimeout(rowFadeTimer);
+      if (rowRemoveTimer) clearTimeout(rowRemoveTimer);
+      rowClearTimer = setTimeout(() => {
+        document.querySelectorAll('#priceTableBody tr.price-rise, #priceTableBody tr.price-fall, #mobilePriceCards .m-brand-card.price-rise, #mobilePriceCards .m-brand-card.price-fall').forEach(el => {
+          el.classList.remove('price-rise', 'price-fall');
+        });
+      }, 2400);
+      rowFadeTimer = setTimeout(() => {
+        document.querySelectorAll('#priceTableBody .delta-pill, #mobilePriceCards .delta-pill').forEach(el => el.classList.add('fading'));
+      }, 5800);
+      rowRemoveTimer = setTimeout(() => {
+        document.querySelectorAll('#priceTableBody .delta-pill, #mobilePriceCards .delta-pill').forEach(el => el.remove());
+      }, 6600);
+    }
+
     populateCalcBrandSelect();
   }
 
   function updateBrandPrice(id, val) {
     const b = brands.find(x => x.id === id);
     if (!b) return;
-    b.price = parseFloat(val) || 0;
+    const oldP = Number(b.price);
+    const newP = parseFloat(val) || 0;
+    b.price = newP;
     if (id === 'shuibei_j') {
       market.shuibei = b.price;
       document.getElementById('shuibeiGoldInput').value = b.price;
     }
     saveState();
-    renderPrices();
+    const changed = Math.abs(newP - oldP) >= 0.01 ? { [id]: { oldPrice: oldP, newPrice: newP, delta: newP - oldP } } : {};
+    renderPrices(true, changed);
     runCalc();
     showToast(`已更新 ${b.name} 价格为 ¥${b.price}/g`);
   }
 
   function sortPrices(by) {
-    brands.sort((a, b) => a.price - b.price);
-    renderPrices();
+    priceSortOrder = 'asc';
+    const btn = document.getElementById('sortToggleBtn');
+    if (btn) btn.textContent = '排序：克价从低到高 ↑';
+    renderPrices(true, {});
     showToast('已按克价从低到高排序');
   }
 
@@ -1937,14 +2169,19 @@
 
       const localTime = formatChinaTime(data.fetchedAt, data.fetchedAtLocal);
 
+      // Snapshot previous values for smooth animations
+      const oldBase = Number(market.base) || 0;
+      const oldShuibei = Number(market.shuibei) || 0;
+      const oldRecycle = Number(market.recycle) || 0;
+      const oldRetail = brands.filter(b => b.cat !== 'wholesale' && b.cat !== 'bank');
+      const oldAvg = oldRetail.reduce((s, b) => s + Number(b.price), 0) / (oldRetail.length || 1);
+      const oldBrandMap = {};
+      brands.forEach(b => { oldBrandMap[b.id] = Number(b.price); });
+
       if (data.market) {
         market.base = data.market.base || market.base;
         market.shuibei = data.market.shuibei || market.shuibei;
         market.recycle = data.market.recycle || market.recycle;
-
-        document.getElementById('baseGoldInput').value = market.base;
-        document.getElementById('shuibeiGoldInput').value = market.shuibei;
-        document.getElementById('recycleGoldInput').value = market.recycle;
 
         // Ticker strip
         document.getElementById('tkLondon').textContent = data.market.londonXau ? `$${data.market.londonXau}/oz` : '--';
@@ -1962,17 +2199,48 @@
         brands = data.brands;
       }
 
+      const changedMap = {};
+      brands.forEach(b => {
+        const prev = oldBrandMap[b.id];
+        const curr = Number(b.price);
+        if (prev !== undefined && Math.abs(curr - prev) >= 0.01) {
+          changedMap[b.id] = { oldPrice: prev, newPrice: curr, delta: curr - prev };
+        }
+      });
+
+      const newRetail = brands.filter(b => b.cat !== 'wholesale' && b.cat !== 'bank');
+      const newAvg = newRetail.reduce((s, b) => s + Number(b.price), 0) / (newRetail.length || 1);
+
       saveState();
-      renderPrices();
+      animateKpiChange('kpiBaseBox', 'kpiBaseDelta', '<span class="tag tag-gold">可改</span>', document.getElementById('baseGoldInput'), oldBase, Number(market.base), 2, false);
+      animateKpiChange('kpiShuibeiBox', 'kpiShuibeiDelta', '<span class="tag tag-green">含税参考</span>', document.getElementById('shuibeiGoldInput'), oldShuibei, Number(market.shuibei), 1, false);
+      animateKpiChange('kpiRecycleBox', 'kpiRecycleDelta', '<span class="tag tag-blue">可改</span>', document.getElementById('recycleGoldInput'), oldRecycle, Number(market.recycle), 1, false);
+      animateKpiChange('kpiAvgBox', 'kpiAvgDelta', '<span class="tag tag-orange">自动算</span>', document.getElementById('avgBrandPrice'), oldAvg, newAvg, 0, true);
+
+      renderPrices(true, changedMap);
       runCalc();
       setLiveStatus(true, localTime);
+      countdownSec = 30;
+      const chip = document.getElementById('countdownChip');
+      if (chip && document.getElementById('autoRefreshToggle').checked) chip.textContent = '30s后更新';
+
+      const baseDelta = Number(market.base) - oldBase;
+      const anyChanged = Math.abs(baseDelta) >= 0.01 || Math.abs(Number(market.shuibei) - oldShuibei) >= 0.01 || Object.keys(changedMap).length > 0;
 
       const strip = document.getElementById('tickerStrip');
       strip.classList.remove('flash-update');
       void strip.offsetWidth;
       strip.classList.add('flash-update');
 
-      if (force) showToast(`已拉取最新实时金价 (${localTime})`);
+      if (force) {
+        showToast(`已拉取最新实时金价 (${localTime})`);
+      } else if (hasFetchedLiveOnce && anyChanged) {
+        const msg = Math.abs(baseDelta) >= 0.01
+          ? `实时金价更新：Au9999 ${formatDelta(baseDelta)}（已平滑过渡）`
+          : `实时金价已平滑更新（${Object.keys(changedMap).length} 项变动）`;
+        showToast(msg);
+      }
+      hasFetchedLiveOnce = true;
     } catch (err) {
       // Fallback: try CORS-friendly public international gold API directly from browser
       try {
@@ -2070,12 +2338,24 @@
 
   function setupAutoRefresh() {
     const toggle = document.getElementById('autoRefreshToggle');
+    const chip = document.getElementById('countdownChip');
     const restart = () => {
       if (autoRefreshTimer) clearInterval(autoRefreshTimer);
+      countdownSec = 30;
       if (toggle.checked) {
+        if (chip) chip.textContent = `${countdownSec}s后更新`;
         autoRefreshTimer = setInterval(() => {
-          fetchLivePrices(false);
-        }, 30000);
+          countdownSec--;
+          if (countdownSec <= 0) {
+            if (chip) chip.textContent = '正在同步...';
+            countdownSec = 30;
+            fetchLivePrices(false);
+          } else {
+            if (chip) chip.textContent = `${countdownSec}s后更新`;
+          }
+        }, 1000);
+      } else {
+        if (chip) chip.textContent = '已暂停自动刷新';
       }
     };
     toggle.addEventListener('change', restart);
