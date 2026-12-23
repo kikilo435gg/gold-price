@@ -5,6 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="买金防坑宝典" />
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+  <meta http-equiv="Pragma" content="no-cache" />
   <title>买金防坑宝典 · 实时金价表 & 工费分析器</title>
   <style>
     :root {
@@ -814,7 +816,7 @@
         </div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
           <button class="btn btn-sm btn-primary" onclick="fetchLivePrices(true)">🔄 拉取最新品牌价</button>
-          <button class="btn btn-sm" id="sortToggleBtn" onclick="toggleSortOrder()">排序：克价从低到高 ↑</button>
+          <button class="btn btn-sm" id="sortToggleBtn" onclick="toggleSortOrder()">当前：最低价在最上 ↑</button>
           <button class="btn btn-sm" onclick="resetPrices()">恢复默认</button>
         </div>
       </div>
@@ -1178,22 +1180,22 @@
   };
 
   const DEFAULT_BRANDS = [
-    { id: 'ctf', name: '周大福', cat: 'hk', badge: '港资直营', price: 1111, discount: '20~40元/g', labor: '素金30~50 / 古法60~100+', tip: '做工和纯度极稳，平时价格较硬；主攻商场满减+月末谈工费5折，港澳专柜更划算。' },
-    { id: 'lukfook', name: '六福珠宝', cat: 'hk', badge: '港资老牌', price: 1109, discount: '25~50元/g', labor: '素金25~45 / 古法50~90', tip: '香港正规老牌，和周大福同梯队但克减和工费通常更好谈一点，注意区分“周六福”。' },
-    { id: 'css', name: '周生生', cat: 'hk', badge: '港资直营', price: 1110, discount: '20~40元/g', labor: '素金35~60 / 特色款高', tip: '设计感强，串珠和一口价款多（一口价慎碰），买按克素金叠加线上券最划算。' },
+    { id: 'ccb_bar', name: '建设银行 · 龙鼎金(浇铸)', cat: 'bank', badge: '浇铸金条', price: 793.6, discount: '大克重更优', labor: '含在克价内(溢价极低)', tip: '建行浇铸投资金条，工艺简单溢价最低！比压制/生肖金条划算，支持本行回购(需塑封证书完好)。' },
+    { id: 'boc_bar', name: '中国银行 · 吉祥金条', cat: 'bank', badge: '四大行', price: 794.24, discount: '无', labor: '含在克价内(约10~15元)', tip: '中行投资金条，国际认可度高、报价紧贴大盘；购买前确认当地经办网点是否支持回购。' },
+    { id: 'abc_bar', name: '农业银行 · 传世之宝', cat: 'bank', badge: '浇铸/压制', price: 794.49, discount: '无', labor: '含在克价内(约10~15元)', tip: '农行标准投资金条，溢价紧贴上金所大盘，网点覆盖广，建议优先选标准浇铸投资款。' },
+    { id: 'icbc_bar', name: '工商银行 · 如意金条', cat: 'bank', badge: '四大行标杆', price: 795.38, discount: '无', labor: '含在克价内(约10~15元)', tip: '工行主力投资金条，本行回购点差极小(通常约4元/g)，纯攒金或买去老店打金的首选之一。' },
+    { id: 'pab_bar', name: '平安银行 · 和谐平安金', cat: 'bank', badge: '股份行低溢价', price: 797.1, discount: 'App实时价', labor: '含在克价内(约12~16元)', tip: '股份制银行里溢价较低的代表，报价紧跟四大行，适合平安银行客户顺手配置。' },
+    { id: 'cmb_bar', name: '招商银行 · 招行金条', cat: 'bank', badge: '银行金条', price: 804.0, discount: 'App实时价', labor: '含在克价内(约12~16元)', tip: '招行自营/代理投资金条，流动性好、网点服务佳；以招行App“贵金属”实时挂牌价为准。' },
+    { id: 'spdb_bar', name: '浦发银行 · 投资金条', cat: 'bank', badge: '银行金条', price: 805.0, discount: 'App实时价', labor: '含在克价内(约15~20元)', tip: '浦发自营投资金条，比四大行略高几元/克，购买前可在手机银行对比实时克价。' },
+    { id: 'shuibei_j', name: '深圳水贝 (首饰)', cat: 'wholesale', badge: '批发源头', price: 938, discount: '基本无克减', labor: '10~25元/g', tip: '无大牌溢价！按“水贝金价+低工费”算。务必当场复称、验钢印、出门花10元做国检。' },
+    { id: 'caibai', name: '菜百首饰', cat: 'cn', badge: '京城直营', price: 1098, discount: '活动克减/直降', labor: '明码实价偏低', tip: '主流品牌里挂牌价最亲民、几乎不玩套路，回购体系成熟，素金性价比极高。' },
+    { id: 'laomiao', name: '老庙黄金', cat: 'cn', badge: '上海老牌', price: 1105, discount: '30~60元/g', labor: '素金25~50 / 古韵金高', tip: '古韵金系列颜值高但工费不低，节假日商场活动力度大，建议专挑按克款。' },
     { id: 'zlf', name: '周六福', cat: 'cn', badge: '内地/加盟多', price: 1106, discount: '40~80元/g', labor: '水分大，可狠砍', tip: '内地品牌加盟店多，不同门店底价天差地别！克减和工费都能往死里谈，严防一口价。' },
     { id: 'lfx', name: '老凤祥', cat: 'cn', badge: '百年老牌', price: 1106, discount: '30~60元/g', labor: '素金20~40元/g', tip: '长辈最爱、经典实心镯稳重；部分加盟店工费可谈到极低，付款前务必核对钢印与克重。' },
-    { id: 'laomiao', name: '老庙黄金', cat: 'cn', badge: '上海老牌', price: 1105, discount: '30~60元/g', labor: '素金25~50 / 古韵金高', tip: '古韵金系列颜值高但工费不低，节假日商场活动力度大，建议专挑按克款。' },
     { id: 'chngold', name: '中国黄金', cat: 'cn', badge: '央企/加盟多', price: 1106, discount: '40~70元/g', labor: '首饰可谈 / 金条极低', tip: '线下加盟店多注意分辨一口价；其官方投资金条（约806元/g）溢价极低，适合纯存金。' },
-    { id: 'caibai', name: '菜百首饰', cat: 'cn', badge: '京城直营', price: 1098, discount: '活动克减/直降', labor: '明码实价偏低', tip: '主流品牌里挂牌价最亲民、几乎不玩套路，回购体系成熟，素金性价比极高。' },
-    { id: 'shuibei_j', name: '深圳水贝 (首饰)', cat: 'wholesale', badge: '批发源头', price: 938, discount: '基本无克减', labor: '10~25元/g', tip: '无大牌溢价！按“水贝金价+低工费”算。务必当场复称、验钢印、出门花10元做国检。' },
-    { id: 'ccb_bar', name: '建设银行 · 龙鼎金(浇铸)', cat: 'bank', badge: '浇铸金条', price: 793.6, discount: '大克重更优', labor: '含在克价内(溢价极低)', tip: '建行浇铸投资金条，工艺简单溢价最低！比压制/生肖金条划算，支持本行回购(需塑封证书完好)。' },
-    { id: 'cmb_bar', name: '招商银行 · 招行金条', cat: 'bank', badge: '银行金条', price: 804.0, discount: 'App实时价', labor: '含在克价内(约12~16元)', tip: '招行自营/代理投资金条，流动性好、网点服务佳；以招行App“贵金属”实时挂牌价为准。' },
-    { id: 'icbc_bar', name: '工商银行 · 如意金条', cat: 'bank', badge: '四大行标杆', price: 795.38, discount: '无', labor: '含在克价内(约10~15元)', tip: '工行主力投资金条，本行回购点差极小(通常约4元/g)，纯攒金或买去老店打金的首选之一。' },
-    { id: 'abc_bar', name: '农业银行 · 传世之宝', cat: 'bank', badge: '浇铸/压制', price: 794.49, discount: '无', labor: '含在克价内(约10~15元)', tip: '农行标准投资金条，溢价紧贴上金所大盘，网点覆盖广，建议优先选标准浇铸投资款。' },
-    { id: 'boc_bar', name: '中国银行 · 吉祥金条', cat: 'bank', badge: '四大行', price: 794.24, discount: '无', labor: '含在克价内(约10~15元)', tip: '中行投资金条，国际认可度高、报价紧贴大盘；购买前确认当地经办网点是否支持回购。' },
-    { id: 'pab_bar', name: '平安银行 · 和谐平安金', cat: 'bank', badge: '股份行低溢价', price: 797.1, discount: 'App实时价', labor: '含在克价内(约12~16元)', tip: '股份制银行里溢价较低的代表，报价紧跟四大行，适合平安银行客户顺手配置。' },
-    { id: 'spdb_bar', name: '浦发银行 · 投资金条', cat: 'bank', badge: '银行金条', price: 805.0, discount: 'App实时价', labor: '含在克价内(约15~20元)', tip: '浦发自营投资金条，比四大行略高几元/克，购买前可在手机银行对比实时克价。' }
+    { id: 'lukfook', name: '六福珠宝', cat: 'hk', badge: '港资老牌', price: 1109, discount: '25~50元/g', labor: '素金25~45 / 古法50~90', tip: '香港正规老牌，和周大福同梯队但克减和工费通常更好谈一点，注意区分“周六福”。' },
+    { id: 'css', name: '周生生', cat: 'hk', badge: '港资直营', price: 1110, discount: '20~40元/g', labor: '素金35~60 / 特色款高', tip: '设计感强，串珠和一口价款多（一口价慎碰），买按克素金叠加线上券最划算。' },
+    { id: 'ctf', name: '周大福', cat: 'hk', badge: '港资直营', price: 1111, discount: '20~40元/g', labor: '素金30~50 / 古法60~100+', tip: '做工和纯度极稳，平时价格较硬；主攻商场满减+月末谈工费5折，港澳专柜更划算。' }
   ];
 
   const TRAPS = [
@@ -1350,10 +1352,10 @@
   let compareItems = JSON.parse(localStorage.getItem('gold_compare_v1')) || [];
   let checkedState = JSON.parse(localStorage.getItem('gold_check_v1')) || {};
   let userNotes = JSON.parse(localStorage.getItem('gold_notes_v1')) || [];
-  let currentBrandCat = 'all';
+  let currentBrandCat = localStorage.getItem('gold_cat_v2') || 'all';
   let currentCalcMode = 'gram';
   let lastCalcResult = null;
-  let priceSortOrder = 'asc';
+  let priceSortOrder = localStorage.getItem('gold_sort_v2') === 'desc' ? 'desc' : 'asc';
   let hasFetchedLiveOnce = false;
   let countdownSec = 30;
   let kpiTimers = {};
@@ -1367,6 +1369,26 @@
     localStorage.setItem('gold_compare_v1', JSON.stringify(compareItems));
     localStorage.setItem('gold_check_v1', JSON.stringify(checkedState));
     localStorage.setItem('gold_notes_v1', JSON.stringify(userNotes));
+    localStorage.setItem('gold_sort_v2', priceSortOrder);
+    localStorage.setItem('gold_cat_v2', currentBrandCat);
+  }
+
+  function syncSortAndFilterUI() {
+    const btn = document.getElementById('sortToggleBtn');
+    if (btn) {
+      btn.textContent = priceSortOrder === 'asc' ? '当前：最低价在最上 ↑' : '当前：最高价在最上 ↓';
+    }
+    const pills = document.querySelectorAll('#brandFilterBar .pill');
+    let matched = false;
+    pills.forEach(p => {
+      const isMatch = p.dataset.cat === currentBrandCat;
+      if (isMatch) matched = true;
+      p.classList.toggle('active', isMatch);
+    });
+    if (!matched) {
+      currentBrandCat = 'all';
+      pills.forEach(p => p.classList.toggle('active', p.dataset.cat === 'all'));
+    }
   }
 
   function showToast(msg) {
@@ -1499,12 +1521,11 @@
 
   function toggleSortOrder() {
     priceSortOrder = priceSortOrder === 'asc' ? 'desc' : 'asc';
-    const btn = document.getElementById('sortToggleBtn');
-    if (btn) {
-      btn.textContent = priceSortOrder === 'asc' ? '排序：克价从低到高 ↑' : '排序：克价从高到低 ↓';
-    }
+    brands.sort((a, b) => priceSortOrder === 'asc' ? (Number(a.price) - Number(b.price)) : (Number(b.price) - Number(a.price)));
+    saveState();
+    syncSortAndFilterUI();
     renderPrices(true, {});
-    showToast(priceSortOrder === 'asc' ? '已切换：克价从低到高排列' : '已切换：克价从高到低排列');
+    showToast(priceSortOrder === 'asc' ? '已切换：最低价在最上，最高价在最下' : '已切换：最高价在最上，最低价在最下');
   }
 
   function renderPrices(animate = false, changedMap = {}) {
@@ -1676,10 +1697,11 @@
 
   function sortPrices(by) {
     priceSortOrder = 'asc';
-    const btn = document.getElementById('sortToggleBtn');
-    if (btn) btn.textContent = '排序：克价从低到高 ↑';
+    brands.sort((a, b) => Number(a.price) - Number(b.price));
+    saveState();
+    syncSortAndFilterUI();
     renderPrices(true, {});
-    showToast('已按克价从低到高排序');
+    showToast('已按克价从低到高排序（最低价在最上）');
   }
 
   function resetPrices() {
@@ -1687,6 +1709,7 @@
     brands = JSON.parse(JSON.stringify(DEFAULT_BRANDS));
     saveState();
     initMarketInputs();
+    syncSortAndFilterUI();
     renderPrices();
     runCalc();
     showToast('已恢复默认参考行情');
@@ -1697,6 +1720,7 @@
       document.querySelectorAll('#brandFilterBar .pill').forEach(x => x.classList.remove('active'));
       p.classList.add('active');
       currentBrandCat = p.dataset.cat;
+      saveState();
       renderPrices();
     });
   });
@@ -2196,7 +2220,9 @@
       }
 
       if (Array.isArray(data.brands) && data.brands.length) {
-        brands = data.brands;
+        brands = data.brands.slice().sort((a, b) =>
+          priceSortOrder === 'asc' ? (Number(a.price) - Number(b.price)) : (Number(b.price) - Number(a.price))
+        );
       }
 
       const changedMap = {};
@@ -2364,6 +2390,8 @@
 
   // ==================== INIT ====================
   initMarketInputs();
+  brands.sort((a, b) => priceSortOrder === 'asc' ? (Number(a.price) - Number(b.price)) : (Number(b.price) - Number(a.price)));
+  syncSortAndFilterUI();
   renderPrices();
   runCalc();
   renderCompare();
